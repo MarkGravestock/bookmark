@@ -21,24 +21,84 @@ jobs:
       contents: read
 
     steps:
-    - uses: actions/checkout@v4
+    - name: Checkout
+      uses: actions/checkout@v4
+
     - name: Set up JDK 24
       uses: actions/setup-java@v4
       with:
         java-version: '24'
         distribution: 'temurin'
 
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v3
+
+    - name: Set up Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '22'
+
+    - name: Install Pulumi CLI
+      uses: pulumi/actions@v4
+      with:
+        command: version # Just install, don't run yet
+
+    - name: Azure Login
+      uses: azure/login@v1
+      with:
+        creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+    - name: Configure Pulumi Backend
+      run: |
+        pulumi login ${{ secrets.PULUMI_BACKEND_URL }}
+      env:
+        AZURE_STORAGE_ACCOUNT: ${{ secrets.AZURE_STORAGE_ACCOUNT }}
+        AZURE_STORAGE_KEY: ${{ secrets.AZURE_STORAGE_KEY }}
+        PULUMI_BACKEND_URL: ${{ secrets.PULUMI_BACKEND_URL }}
+        AZURE_SUBSCRIPTION_ID: ${{ secrets.SUBSCRIPTIONID }}
+
+
     - name: Make Gradle wrapper executable
       run: |
         chmod +x ./gradlew
         
     - name: Build with Gradle Wrapper
-      run: ./gradlew check
+      run: ./gradlew check bootBuildImage
 
     - name: Test Results
       uses: mikepenz/action-junit-report@v5
       with:
         report_paths: '**/build/test-results/**/TEST-*.xml'
+
+    - name: Install dependencies
+      run: npm install
+      working-directory: ./deployment
+
+    - name: Pulumi Deploy
+      if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      uses: pulumi/actions@v4
+      with:
+        command: up
+        stack-name: dev
+        work-dir: ./deployment
+      env:
+        AZURE_STORAGE_ACCOUNT: ${{ secrets.AZURE_STORAGE_ACCOUNT }}
+        AZURE_STORAGE_KEY: ${{ secrets.AZURE_STORAGE_KEY }}
+        PULUMI_BACKEND_URL: ${{ secrets.PULUMI_BACKEND_URL }}
+        AZURE_SUBSCRIPTION_ID: ${{ secrets.SUBSCRIPTIONID }}
+
+    - name: Get Application URL
+      if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      run: |
+        APP_URL=$(pulumi stack output appUrl --stack production)
+        echo "Application deployed to: $APP_URL"
+        echo "APP_URL=$APP_URL" >> $GITHUB_ENV
+      working-directory: ./infrastructure
+      env:
+        AZURE_STORAGE_ACCOUNT: ${{ secrets.AZURE_STORAGE_ACCOUNT }}
+        AZURE_STORAGE_KEY: ${{ secrets.AZURE_STORAGE_KEY }}
+        PULUMI_BACKEND_URL: ${{ secrets.PULUMI_BACKEND_URL }}
+        AZURE_SUBSCRIPTION_ID: ${{ secrets.SUBSCRIPTIONID }}
 
   dependency-submission:
 
