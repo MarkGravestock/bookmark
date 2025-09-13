@@ -33,7 +33,6 @@ testing {
             useJUnitJupiter()
             dependencies {
                 implementation(project())
-                implementation(libs.spring.boot.starter.web)
                 implementation(libs.spring.boot.starter.test)
                 implementation(libs.rest.assured)
                 runtimeOnly(libs.junit.platform.launcher)
