@@ -67,6 +67,7 @@ jobs:
         AZURE_STORAGE_KEY: ${{ secrets.AZURE_STORAGE_KEY }}
         PULUMI_BACKEND_URL: ${{ secrets.PULUMI_BACKEND_URL }}
         AZURE_SUBSCRIPTION_ID: ${{ secrets.SUBSCRIPTIONID }}
+        PULUMI_CONFIG_PASSPHRASE: ${{ secrets.PULUMI_CONFIG_PASSPHRASE }}
 
     - name: Pulumi Deploy
       ##if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -80,6 +81,7 @@ jobs:
         AZURE_STORAGE_KEY: ${{ secrets.AZURE_STORAGE_KEY }}
         PULUMI_BACKEND_URL: ${{ secrets.PULUMI_BACKEND_URL }}
         AZURE_SUBSCRIPTION_ID: ${{ secrets.SUBSCRIPTIONID }}
+        PULUMI_CONFIG_PASSPHRASE: ${{ secrets.PULUMI_CONFIG_PASSPHRASE }}
 
     - name: Get Application URL
       ##if: github.event_name == 'push' && github.ref == 'refs/heads/main'
