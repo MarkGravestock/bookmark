@@ -33,7 +33,12 @@ jobs:
         chmod +x ./gradlew
         
     - name: Build with Gradle Wrapper
-      run: ./gradlew build
+      run: ./gradlew test
+
+    - name: Test Results
+      uses: mikepenz/action-junit-report@v5
+      with:
+        report_paths: '**/build/test-results/**/TEST-*.xml'
 
   dependency-submission:
 
