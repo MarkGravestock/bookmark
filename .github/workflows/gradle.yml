@@ -38,11 +38,6 @@ jobs:
       with:
         node-version: '22'
 
-    - name: Install Pulumi CLI
-      uses: pulumi/actions@v4
-      with:
-        command: refresh # Just install, don't run yet
-
     - name: Azure Login
       uses: azure/login@v1
       with:
