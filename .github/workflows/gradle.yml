@@ -38,25 +38,10 @@ jobs:
       with:
         node-version: '22'
 
-    - name: Install Pulumi CLI
-      uses: pulumi/actions@v4
-      with:
-        command: version # Just install, don't run yet
-
     - name: Azure Login
       uses: azure/login@v1
       with:
         creds: ${{ secrets.AZURE_CREDENTIALS }}
-
-    - name: Configure Pulumi Backend
-      run: |
-        pulumi login ${{ secrets.PULUMI_BACKEND_URL }}
-      env:
-        AZURE_STORAGE_ACCOUNT: ${{ secrets.AZURE_STORAGE_ACCOUNT }}
-        AZURE_STORAGE_KEY: ${{ secrets.AZURE_STORAGE_KEY }}
-        PULUMI_BACKEND_URL: ${{ secrets.PULUMI_BACKEND_URL }}
-        AZURE_SUBSCRIPTION_ID: ${{ secrets.SUBSCRIPTIONID }}
-
 
     - name: Make Gradle wrapper executable
       run: |
@@ -73,6 +58,15 @@ jobs:
     - name: Install dependencies
       run: npm install
       working-directory: ./deployment
+
+    - name: Configure Pulumi Backend
+      run: |
+        pulumi login ${{ secrets.PULUMI_BACKEND_URL }}
+      env:
+        AZURE_STORAGE_ACCOUNT: ${{ secrets.AZURE_STORAGE_ACCOUNT }}
+        AZURE_STORAGE_KEY: ${{ secrets.AZURE_STORAGE_KEY }}
+        PULUMI_BACKEND_URL: ${{ secrets.PULUMI_BACKEND_URL }}
+        AZURE_SUBSCRIPTION_ID: ${{ secrets.SUBSCRIPTIONID }}
 
     - name: Pulumi Deploy
       ##if: github.event_name == 'push' && github.ref == 'refs/heads/main'
