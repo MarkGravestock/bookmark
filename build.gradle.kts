@@ -22,10 +22,30 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-web")
     developmentOnly("org.springframework.boot:spring-boot-devtools")
     testImplementation("org.springframework.boot:spring-boot-starter-test")
-    testImplementation("io.rest-assured:rest-assured:5.5.0")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+// Define a dedicated integrationTest suite with its own source set (src/integrationTest/...)
+testing {
+    suites {
+        val test by getting(JvmTestSuite::class)
+        val integrationTest by registering(JvmTestSuite::class) {
+            useJUnitJupiter()
+            dependencies {
+                implementation(project())
+                implementation("org.springframework.boot:spring-boot-starter-web")
+                implementation("org.springframework.boot:spring-boot-starter-test")
+                runtimeOnly("org.junit.platform:junit-platform-launcher")
+            }
+        }
+    }
 }
 
 tasks.withType<Test> {
     useJUnitPlatform()
+}
+
+// Run integration tests as part of 'check'
+tasks.named("check") {
+    dependsOn(testing.suites.named("integrationTest"))
 }
