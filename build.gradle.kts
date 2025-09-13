@@ -35,6 +35,7 @@ testing {
                 implementation(project())
                 implementation("org.springframework.boot:spring-boot-starter-web")
                 implementation("org.springframework.boot:spring-boot-starter-test")
+                implementation("io.rest-assured:rest-assured:5.5.2")
                 runtimeOnly("org.junit.platform:junit-platform-launcher")
             }
         }
