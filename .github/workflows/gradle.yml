@@ -41,7 +41,7 @@ jobs:
     - name: Install Pulumi CLI
       uses: pulumi/actions@v4
       with:
-        command: version # Just install, don't run yet
+        command: refresh # Just install, don't run yet
 
     - name: Azure Login
       uses: azure/login@v1
