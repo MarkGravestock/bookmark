@@ -1,7 +1,7 @@
 plugins {
     java
-    id("org.springframework.boot") version "3.5.5"
-    id("io.spring.dependency-management") version "1.1.7"
+    alias(libs.plugins.spring.boot)
+    alias(libs.plugins.spring.dependency.management)
 }
 
 group = "com.markgravestock"
@@ -19,10 +19,10 @@ repositories {
 }
 
 dependencies {
-    implementation("org.springframework.boot:spring-boot-starter-web")
-    developmentOnly("org.springframework.boot:spring-boot-devtools")
-    testImplementation("org.springframework.boot:spring-boot-starter-test")
-    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+    implementation(libs.spring.boot.starter.web)
+    developmentOnly(libs.spring.boot.devtools)
+    testImplementation(libs.spring.boot.starter.test)
+    testRuntimeOnly(libs.junit.platform.launcher)
 }
 
 // Define a dedicated integrationTest suite with its own source set (src/integrationTest/...)
@@ -33,10 +33,10 @@ testing {
             useJUnitJupiter()
             dependencies {
                 implementation(project())
-                implementation("org.springframework.boot:spring-boot-starter-web")
-                implementation("org.springframework.boot:spring-boot-starter-test")
-                implementation("io.rest-assured:rest-assured:5.5.2")
-                runtimeOnly("org.junit.platform:junit-platform-launcher")
+                implementation(libs.spring.boot.starter.web)
+                implementation(libs.spring.boot.starter.test)
+                implementation(libs.rest.assured)
+                runtimeOnly(libs.junit.platform.launcher)
             }
         }
     }
