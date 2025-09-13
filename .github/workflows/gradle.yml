@@ -75,7 +75,7 @@ jobs:
       working-directory: ./deployment
 
     - name: Pulumi Deploy
-      if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      ##if: github.event_name == 'push' && github.ref == 'refs/heads/main'
       uses: pulumi/actions@v4
       with:
         command: up
@@ -88,7 +88,7 @@ jobs:
         AZURE_SUBSCRIPTION_ID: ${{ secrets.SUBSCRIPTIONID }}
 
     - name: Get Application URL
-      if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      ##if: github.event_name == 'push' && github.ref == 'refs/heads/main'
       run: |
         APP_URL=$(pulumi stack output appUrl --stack production)
         echo "Application deployed to: $APP_URL"
