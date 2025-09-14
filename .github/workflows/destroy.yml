@@ -1,0 +1,44 @@
+name: Destroy Infrastructure
+
+on:
+  workflow_dispatch:
+
+jobs:
+  destroy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Pulumi Prepare
+        uses: ./.github/actions/pulumi-prepare
+        with:
+          node-version: '22'
+          azure-credentials: ${{ secrets.AZURE_CREDENTIALS }}
+          workdir: ./deployment
+          arm-subscription-id: ${{ secrets.SUBSCRIPTIONID }}
+          arm-tenant-id: ${{ secrets.TENANT_ID }}
+          arm-client-id: ${{ secrets.CLIENT_ID }}
+          arm-client-secret: ${{ secrets.CLIENT_SECRET }}
+          azure-storage-account: ${{ secrets.AZURE_STORAGE_ACCOUNT }}
+          azure-storage-key: ${{ secrets.AZURE_STORAGE_KEY }}
+          pulumi-backend-url: ${{ secrets.PULUMI_BACKEND_URL }}
+          pulumi-config-passphrase: ${{ secrets.PULUMI_CONFIG_PASSPHRASE }}
+
+      - name: Pulumi Destroy
+        uses: pulumi/actions@v4
+        with:
+          command: destroy
+          stack-name: dev
+          work-dir: ./deployment
+        env:
+          ARM_SUBSCRIPTION_ID: ${{ secrets.SUBSCRIPTIONID }}
+          ARM_TENANT_ID: ${{ secrets.TENANT_ID }}
+          ARM_CLIENT_ID: ${{ secrets.CLIENT_ID }}
+          ARM_CLIENT_SECRET: ${{ secrets.CLIENT_SECRET }}
+          AZURE_STORAGE_ACCOUNT: ${{ secrets.AZURE_STORAGE_ACCOUNT }}
+          AZURE_STORAGE_KEY: ${{ secrets.AZURE_STORAGE_KEY }}
+          PULUMI_BACKEND_URL: ${{ secrets.PULUMI_BACKEND_URL }}
+          PULUMI_CONFIG_PASSPHRASE: ${{ secrets.PULUMI_CONFIG_PASSPHRASE }}

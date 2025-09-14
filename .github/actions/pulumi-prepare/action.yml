@@ -1,0 +1,74 @@
+name: "Pulumi Prepare"
+description: "Sets up Node, Azure login, Pulumi CLI, installs deployment deps, and logs into Pulumi backend"
+author: "Junie (JetBrains)"
+
+inputs:
+  node-version:
+    description: "Node.js version"
+    default: "22"
+    required: false
+  azure-credentials:
+    description: "JSON credentials for azure/login@v1 (AZURE_CREDENTIALS)"
+    required: true
+  workdir:
+    description: "Working directory for Pulumi project"
+    default: "./deployment"
+    required: false
+  arm-subscription-id:
+    description: "Azure Subscription ID"
+    required: true
+  arm-tenant-id:
+    description: "Azure Tenant ID"
+    required: true
+  arm-client-id:
+    description: "Azure Client ID"
+    required: true
+  arm-client-secret:
+    description: "Azure Client Secret"
+    required: true
+  azure-storage-account:
+    description: "Azure Storage Account"
+    required: true
+  azure-storage-key:
+    description: "Azure Storage Key"
+    required: true
+  pulumi-backend-url:
+    description: "Pulumi backend URL"
+    required: true
+  pulumi-config-passphrase:
+    description: "Pulumi config passphrase"
+    required: true
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ inputs.node-version }}
+
+    - name: Azure Login
+      uses: azure/login@v1
+      with:
+        creds: ${{ inputs.azure-credentials }}
+
+    - name: Install Pulumi CLI
+      uses: pulumi/setup-pulumi@v2
+
+    - name: Install dependencies
+      shell: bash
+      working-directory: ${{ inputs.workdir }}
+      run: npm install
+
+    - name: Configure Pulumi Backend
+      shell: bash
+      env:
+        ARM_SUBSCRIPTION_ID: ${{ inputs.arm-subscription-id }}
+        ARM_TENANT_ID: ${{ inputs.arm-tenant-id }}
+        ARM_CLIENT_ID: ${{ inputs.arm-client-id }}
+        ARM_CLIENT_SECRET: ${{ inputs.arm-client-secret }}
+        AZURE_STORAGE_ACCOUNT: ${{ inputs.azure-storage-account }}
+        AZURE_STORAGE_KEY: ${{ inputs.azure-storage-key }}
+        PULUMI_BACKEND_URL: ${{ inputs.pulumi-backend-url }}
+        PULUMI_CONFIG_PASSPHRASE: ${{ inputs.pulumi-config-passphrase }}
+      run: pulumi login ${{ inputs.pulumi-backend-url }}
