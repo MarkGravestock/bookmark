@@ -1,3 +1,5 @@
+import org.springframework.boot.gradle.plugin.SpringBootPlugin
+
 plugins {
     java
     alias(libs.plugins.spring.boot)
@@ -21,13 +23,17 @@ repositories {
 dependencyManagement {
     imports {
         mavenBom(libs.opentelemetry.bom.get().toString())
+        mavenBom(libs.spring.cloud.bom.get().toString())
     }
 }
 
 dependencies {
+    implementation(platform(SpringBootPlugin.BOM_COORDINATES))
     implementation(libs.spring.boot.starter.web)
     implementation(libs.spring.boot.starter.actuator)
     implementation(libs.opentelemetry.spring.boot.starter)
+    implementation(libs.azure.monitor.opentelemetry.autoconfigure)
+    implementation(libs.spring.cloud.starter.bootstrap)
 
     developmentOnly(libs.spring.boot.devtools)
     developmentOnly(libs.spring.boot.docker.compose)

@@ -2,6 +2,8 @@
 spring-boot = "3.5.5"
 rest-assured = "5.5.2"
 opentelemetry = "2.19.0"
+azure-opentelemetry = "1.3.0"
+spring-cloud = "2025.0.0"
 
 [libraries]
 spring-boot-starter-web = { module = "org.springframework.boot:spring-boot-starter-web" }
@@ -10,9 +12,14 @@ spring-boot-starter-test = { module = "org.springframework.boot:spring-boot-star
 spring-boot-devtools = { module = "org.springframework.boot:spring-boot-devtools" }
 spring-boot-docker-compose = { module = "org.springframework.boot:spring-boot-docker-compose" }
 
+spring-cloud-starter-bootstrap = { module = "org.springframework.cloud:spring-cloud-starter-bootstrap" }
+azure-monitor-opentelemetry-autoconfigure = { module = "com.azure:azure-monitor-opentelemetry-autoconfigure", version.ref= "azure-opentelemetry" }
+
 opentelemetry-spring-boot-starter = { module = "io.opentelemetry.instrumentation:opentelemetry-spring-boot-starter" }
 
 opentelemetry-bom = { module = "io.opentelemetry.instrumentation:opentelemetry-instrumentation-bom", version.ref = "opentelemetry" }
+spring-cloud-bom = { module = "org.springframework.cloud:spring-cloud-dependencies", version.ref = "spring-cloud" }
+
 junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }
 rest-assured = { module = "io.rest-assured:rest-assured", version.ref = "rest-assured" }
 
