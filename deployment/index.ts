@@ -6,6 +6,8 @@ import * as containerregistry from "@pulumi/azure-native/containerregistry";
 import * as operationalinsights from "@pulumi/azure-native/operationalinsights";
 import * as resources from "@pulumi/azure-native/resources";
 
+const applicationinsightsConnectionString = process.env.APPLICATIONINSIGHTS_CONNECTION_STRING;
+
 const resourceGroupName = "rg-container-app";
 const resourceGroup = resources.getResourceGroup({resourceGroupName: resourceGroupName});
 
@@ -80,6 +82,10 @@ const containerApp = new app.ContainerApp("bookmarkapp", {
     containers: [{
       name: `${customImage}-app`,
       image: pulumi.interpolate`${registry.loginServer}/${customImage}:${tag}`,
+      env: [
+        {name: "APPLICATIONINSIGHTS_CONNECTION_STRING", value: applicationinsightsConnectionString },
+        {name: "SPRING_PROFILES_ACTIVE", value: "azure"},
+      ],
       resources: {
         cpu: 0.5,
         memory: "1Gi",
