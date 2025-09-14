@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Profile;
 
 @SpringBootApplication
 public class BookmarkApplication {
@@ -21,6 +22,7 @@ public class BookmarkApplication {
   }
 
   @Bean()
+  @Profile("azure")
   public OpenTelemetry azureOpenTelemetry(@Value("${azure.monitor.applicationinsights.connection-string}") String connectionString) {
     AutoConfiguredOpenTelemetrySdkBuilder sdkBuilder = AutoConfiguredOpenTelemetrySdk.builder();
     AzureMonitorAutoConfigure.customize(sdkBuilder, connectionString);
