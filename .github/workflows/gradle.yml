@@ -5,9 +5,11 @@ on:
     branches: [ "master" ]
   pull_request:
     branches: [ "master" ]
+  workflow_dispatch:
 
 jobs:
   build:
+    if: github.event_name != 'workflow_dispatch'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -96,6 +98,60 @@ jobs:
           echo "Application deployed to: $APP_URL"
           echo "APP_URL=$APP_URL" >> $GITHUB_ENV
         working-directory: ./deployment
+        env:
+          ARM_SUBSCRIPTION_ID: ${{ secrets.SUBSCRIPTIONID }}
+          ARM_TENANT_ID: ${{ secrets.TENANT_ID }}
+          ARM_CLIENT_ID: ${{ secrets.CLIENT_ID }}
+          ARM_CLIENT_SECRET: ${{ secrets.CLIENT_SECRET }}
+          AZURE_STORAGE_ACCOUNT: ${{ secrets.AZURE_STORAGE_ACCOUNT }}
+          AZURE_STORAGE_KEY: ${{ secrets.AZURE_STORAGE_KEY }}
+          PULUMI_BACKEND_URL: ${{ secrets.PULUMI_BACKEND_URL }}
+          PULUMI_CONFIG_PASSPHRASE: ${{ secrets.PULUMI_CONFIG_PASSPHRASE }}
+
+  destroy:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch'
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Azure Login
+        uses: azure/login@v1
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: Install Pulumi CLI
+        uses: pulumi/setup-pulumi@v2
+
+      - name: Install dependencies
+        run: npm install
+        working-directory: ./deployment
+
+      - name: Configure Pulumi Backend
+        run: pulumi login ${{ secrets.PULUMI_BACKEND_URL }}
+        env:
+          ARM_SUBSCRIPTION_ID: ${{ secrets.SUBSCRIPTIONID }}
+          ARM_TENANT_ID: ${{ secrets.TENANT_ID }}
+          ARM_CLIENT_ID: ${{ secrets.CLIENT_ID }}
+          ARM_CLIENT_SECRET: ${{ secrets.CLIENT_SECRET }}
+          AZURE_STORAGE_ACCOUNT: ${{ secrets.AZURE_STORAGE_ACCOUNT }}
+          AZURE_STORAGE_KEY: ${{ secrets.AZURE_STORAGE_KEY }}
+          PULUMI_BACKEND_URL: ${{ secrets.PULUMI_BACKEND_URL }}
+          PULUMI_CONFIG_PASSPHRASE: ${{ secrets.PULUMI_CONFIG_PASSPHRASE }}
+
+      - name: Pulumi Destroy
+        uses: pulumi/actions@v4
+        with:
+          command: destroy
+          stack-name: dev
+          work-dir: ./deployment
         env:
           ARM_SUBSCRIPTION_ID: ${{ secrets.SUBSCRIPTIONID }}
           ARM_TENANT_ID: ${{ secrets.TENANT_ID }}
