@@ -63,10 +63,13 @@ jobs:
       run: |
         pulumi login ${{ secrets.PULUMI_BACKEND_URL }}
       env:
+        ARM_SUBSCRIPTION_ID: ${{ secrets.SUBSCRIPTIONID }}
+        ARM_TENANT_ID: ${{ secrets.TENANT_ID }}
+        ARM_CLIENT_ID: ${{ secrets.CLIENT_ID }}
+        ARM_CLIENT_SECRET: ${{ secrets.CLIENT_SECRET }}
         AZURE_STORAGE_ACCOUNT: ${{ secrets.AZURE_STORAGE_ACCOUNT }}
         AZURE_STORAGE_KEY: ${{ secrets.AZURE_STORAGE_KEY }}
         PULUMI_BACKEND_URL: ${{ secrets.PULUMI_BACKEND_URL }}
-        AZURE_SUBSCRIPTION_ID: ${{ secrets.SUBSCRIPTIONID }}
         PULUMI_CONFIG_PASSPHRASE: ${{ secrets.PULUMI_CONFIG_PASSPHRASE }}
 
     - name: Pulumi Deploy
@@ -77,10 +80,13 @@ jobs:
         stack-name: dev
         work-dir: ./deployment
       env:
+        ARM_SUBSCRIPTION_ID: ${{ secrets.SUBSCRIPTIONID }}
+        ARM_TENANT_ID: ${{ secrets.TENANT_ID }}
+        ARM_CLIENT_ID: ${{ secrets.CLIENT_ID }}
+        ARM_CLIENT_SECRET: ${{ secrets.CLIENT_SECRET }}
         AZURE_STORAGE_ACCOUNT: ${{ secrets.AZURE_STORAGE_ACCOUNT }}
         AZURE_STORAGE_KEY: ${{ secrets.AZURE_STORAGE_KEY }}
         PULUMI_BACKEND_URL: ${{ secrets.PULUMI_BACKEND_URL }}
-        AZURE_SUBSCRIPTION_ID: ${{ secrets.SUBSCRIPTIONID }}
         PULUMI_CONFIG_PASSPHRASE: ${{ secrets.PULUMI_CONFIG_PASSPHRASE }}
 
     - name: Get Application URL
@@ -91,10 +97,14 @@ jobs:
         echo "APP_URL=$APP_URL" >> $GITHUB_ENV
       working-directory: ./infrastructure
       env:
+        ARM_SUBSCRIPTION_ID: ${{ secrets.SUBSCRIPTIONID }}
+        ARM_TENANT_ID: ${{ secrets.TENANT_ID }}
+        ARM_CLIENT_ID: ${{ secrets.CLIENT_ID }}
+        ARM_CLIENT_SECRET: ${{ secrets.CLIENT_SECRET }}
         AZURE_STORAGE_ACCOUNT: ${{ secrets.AZURE_STORAGE_ACCOUNT }}
         AZURE_STORAGE_KEY: ${{ secrets.AZURE_STORAGE_KEY }}
         PULUMI_BACKEND_URL: ${{ secrets.PULUMI_BACKEND_URL }}
-        AZURE_SUBSCRIPTION_ID: ${{ secrets.SUBSCRIPTIONID }}
+        PULUMI_CONFIG_PASSPHRASE: ${{ secrets.PULUMI_CONFIG_PASSPHRASE }}
 
   dependency-submission:
 
