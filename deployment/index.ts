@@ -1,12 +1,11 @@
 import * as pulumi from "@pulumi/pulumi";
+import * as azure from "@pulumi/azure-native";
 import * as command from "@pulumi/command";
 
 import * as app from "@pulumi/azure-native/app";
 import * as containerregistry from "@pulumi/azure-native/containerregistry";
 import * as operationalinsights from "@pulumi/azure-native/operationalinsights";
 import * as resources from "@pulumi/azure-native/resources";
-
-const applicationinsightsConnectionString = process.env.APPLICATIONINSIGHTS_CONNECTION_STRING;
 
 const resourceGroupName = "rg-container-app";
 const resourceGroup = resources.getResourceGroup({resourceGroupName: resourceGroupName});
@@ -17,6 +16,20 @@ const workspace = new operationalinsights.Workspace("bookmarkloganalytics", {
     name: "PerGB2018",
   },
   retentionInDays: 30,
+});
+
+const existingLogAnalytics = azure.operationalinsights.getWorkspace({
+  resourceGroupName: resourceGroupName,
+  workspaceName: "bookmarkloganalytics",
+});
+
+const appInsights = new azure.insights.Component("bookmarkappinsights", {
+  resourceGroupName: resourceGroupName,
+  resourceName: "my-app-insights",
+  location: resourceGroup.then(r => r.location),
+  kind: "web",
+  applicationType: "web",
+  workspaceResourceId: existingLogAnalytics.then(ws => ws.id),
 });
 
 const workspaceSharedKeys = operationalinsights.getSharedKeysOutput({
@@ -83,7 +96,7 @@ const containerApp = new app.ContainerApp("bookmarkapp", {
       name: `${customImage}-app`,
       image: pulumi.interpolate`${registry.loginServer}/${customImage}:${tag}`,
       env: [
-        {name: "APPLICATIONINSIGHTS_CONNECTION_STRING", value: applicationinsightsConnectionString },
+        {name: "APPLICATIONINSIGHTS_CONNECTION_STRING", value: appInsights.connectionString },
         {name: "SPRING_PROFILES_ACTIVE", value: "azure"},
       ],
       resources: {
