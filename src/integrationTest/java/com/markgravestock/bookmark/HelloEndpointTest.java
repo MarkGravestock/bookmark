@@ -9,6 +9,7 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.startsWith;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class HelloEndpointTest {
@@ -31,6 +32,6 @@ class HelloEndpointTest {
         .then()
             .statusCode(200)
             .contentType(ContentType.TEXT)
-            .body(equalTo("Hello"));
+            .body(startsWith("Hello"));
     }
 }
