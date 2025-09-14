@@ -92,7 +92,7 @@ jobs:
     - name: Get Application URL
       ##if: github.event_name == 'push' && github.ref == 'refs/heads/main'
       run: |
-        APP_URL=$(pulumi stack output appUrl --stack production)
+        APP_URL=$(pulumi stack output appUrl --stack dev)
         echo "Application deployed to: $APP_URL"
         echo "APP_URL=$APP_URL" >> $GITHUB_ENV
       working-directory: ./deployment
