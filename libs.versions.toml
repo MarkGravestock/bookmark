@@ -1,11 +1,18 @@
 [versions]
 spring-boot = "3.5.5"
 rest-assured = "5.5.2"
+opentelemetry = "2.19.0"
 
 [libraries]
 spring-boot-starter-web = { module = "org.springframework.boot:spring-boot-starter-web" }
+spring-boot-starter-actuator = { module = "org.springframework.boot:spring-boot-starter-actuator" }
 spring-boot-starter-test = { module = "org.springframework.boot:spring-boot-starter-test" }
 spring-boot-devtools = { module = "org.springframework.boot:spring-boot-devtools" }
+spring-boot-docker-compose = { module = "org.springframework.boot:spring-boot-docker-compose" }
+
+opentelemetry-spring-boot-starter = { module = "io.opentelemetry.instrumentation:opentelemetry-spring-boot-starter" }
+
+opentelemetry-bom = { module = "io.opentelemetry.instrumentation:opentelemetry-instrumentation-bom", version.ref = "opentelemetry" }
 junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }
 rest-assured = { module = "io.rest-assured:rest-assured", version.ref = "rest-assured" }
 

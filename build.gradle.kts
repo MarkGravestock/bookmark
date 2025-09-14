@@ -18,10 +18,22 @@ repositories {
     mavenCentral()
 }
 
+dependencyManagement {
+    imports {
+        mavenBom(libs.opentelemetry.bom.get().toString())
+    }
+}
+
 dependencies {
     implementation(libs.spring.boot.starter.web)
+    implementation(libs.spring.boot.starter.actuator)
+    implementation(libs.opentelemetry.spring.boot.starter)
+
     developmentOnly(libs.spring.boot.devtools)
+    developmentOnly(libs.spring.boot.docker.compose)
+
     testImplementation(libs.spring.boot.starter.test)
+
     testRuntimeOnly(libs.junit.platform.launcher)
 }
 
