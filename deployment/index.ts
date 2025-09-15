@@ -18,18 +18,13 @@ const workspace = new operationalinsights.Workspace("bookmarkloganalytics", {
   retentionInDays: 30,
 });
 
-const existingLogAnalytics = azure.operationalinsights.getWorkspace({
-  resourceGroupName: resourceGroupName,
-  workspaceName: "bookmarkloganalytics",
-});
-
 const appInsights = new azure.insights.Component("bookmarkappinsights", {
   resourceGroupName: resourceGroupName,
   resourceName: "my-app-insights",
   location: resourceGroup.then(r => r.location),
   kind: "web",
   applicationType: "web",
-  workspaceResourceId: existingLogAnalytics.then(ws => ws.id),
+  workspaceResourceId: workspace.id,
 });
 
 const workspaceSharedKeys = operationalinsights.getSharedKeysOutput({
