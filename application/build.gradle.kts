@@ -24,6 +24,7 @@ dependencyManagement {
     imports {
         mavenBom(libs.opentelemetry.bom.get().toString())
         mavenBom(libs.spring.cloud.bom.get().toString())
+        mavenBom(libs.testcontainers.bom.get().toString())
     }
 }
 
@@ -32,14 +33,18 @@ dependencies {
 
     implementation(libs.spring.boot.starter.web)
     implementation(libs.spring.boot.starter.actuator)
+    implementation(libs.spring.boot.starter.data.jpa)
     implementation(libs.opentelemetry.spring.boot.starter)
     implementation(libs.azure.monitor.opentelemetry.autoconfigure)
     implementation(libs.spring.cloud.starter.bootstrap)
+    runtimeOnly(libs.mssql.jdbc)
 
     developmentOnly(libs.spring.boot.devtools)
     developmentOnly(libs.spring.boot.docker.compose)
 
     testImplementation(libs.spring.boot.starter.test)
+    testImplementation(libs.testcontainers.junit.jupiter)
+    testImplementation(libs.testcontainers.mssqlserver)
 
     testRuntimeOnly(libs.junit.platform.launcher)
 }
@@ -54,7 +59,11 @@ testing {
                 implementation(project())
                 implementation(libs.spring.boot.starter.test)
                 implementation(libs.rest.assured)
+                implementation(libs.testcontainers.junit.jupiter)
+                implementation(libs.testcontainers.mssqlserver)
+                implementation(libs.spring.boot.testcontainers)
                 runtimeOnly(libs.junit.platform.launcher)
+                runtimeOnly(libs.mssql.jdbc)
             }
         }
     }

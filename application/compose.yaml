@@ -10,5 +10,21 @@ services:
     volumes:
       - lgtm-data:/data
 
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: sqlserver
+    environment:
+      - ACCEPT_EULA=Y
+      - SA_PASSWORD=Your_strong_password123!
+      - MSSQL_PID=Developer
+    ports:
+      - "1433:1433"
+    labels:
+      - "org.springframework.boot.service-connection=mssql"
+    volumes:
+      - mssql-data:/var/opt/mssql
+
 volumes:
   lgtm-data: {}
+  mssql-data: {}
+
