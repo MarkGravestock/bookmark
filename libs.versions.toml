@@ -35,6 +35,9 @@ testcontainers-mssqlserver = { module = "org.testcontainers:mssqlserver" }
 
 springdoc-openapi-starter-webmvc-ui = { module = "org.springdoc:springdoc-openapi-starter-webmvc-ui", version.ref = "springdoc-openapi" }
 
+flyway-core = { module = "org.flywaydb:flyway-core" }
+flyway-sqlserver = { module = "org.flywaydb:flyway-sqlserver" }
+
 [plugins]
 spring-boot = { id = "org.springframework.boot", version.ref = "spring-boot" }
 spring-dependency-management = { id = "io.spring.dependency-management", version = "1.1.7" }
