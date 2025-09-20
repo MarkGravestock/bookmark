@@ -43,10 +43,39 @@ The application includes Azure OpenTelemetry monitoring configuration that activ
 - Integration tests use dedicated source set at `src/integrationTest/`
 - Main application endpoint: `/hello` (returns greeting with timestamp)
 
+## Deployment
+
+The project includes Infrastructure as Code using **Pulumi** with TypeScript for Azure deployment:
+
+### Deployment Commands
+- `cd application/deployment && npm install` - Install deployment dependencies
+- `cd application/deployment && pulumi up` - Deploy infrastructure and application
+- `cd application/deployment && pulumi destroy` - Tear down infrastructure
+
+### Azure Infrastructure
+The Pulumi deployment creates:
+- **Azure Container Registry**: For storing Docker images
+- **Azure Container Apps**: Serverless container hosting with auto-scaling (1-2 replicas)
+- **Log Analytics Workspace**: For centralized logging (30-day retention)
+- **Application Insights**: For application monitoring and telemetry
+- **Azure Container Apps Environment**: Managed environment with integrated logging
+
+### Deployment Process
+1. Builds Docker image locally with tag `bookmark:0.0.1-SNAPSHOT`
+2. Pushes image to Azure Container Registry as `bookmark:latest`
+3. Deploys container app with:
+   - External ingress on port 8080
+   - Azure profile enabled
+   - Application Insights connection configured
+   - 0.5 CPU and 1Gi memory allocation
+
+The application automatically gets Azure monitoring when deployed, using the connection string from Application Insights.
+
 ## Module Structure
 
 - `application/`: Core Spring Boot application
   - `src/main/java/`: Main application code
   - `src/test/java/`: Unit tests
   - `src/integrationTest/java/`: Integration tests
+  - `deployment/`: Pulumi infrastructure code for Azure deployment
 - `performanceTest/`: Gatling performance tests
