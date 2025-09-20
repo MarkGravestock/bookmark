@@ -140,7 +140,7 @@ public class BookmarkEndpointTest {
 
             given()
                 .when()
-                .get("/bookmarks?userId=" + userId)
+                .get("/users/" + userId + "/bookmarks")
                 .then()
                 .statusCode(200)
                 .contentType(ContentType.JSON)
@@ -159,7 +159,7 @@ public class BookmarkEndpointTest {
 
             given()
                 .when()
-                .get("/bookmarks?userId=" + userId)
+                .get("/users/" + userId + "/bookmarks")
                 .then()
                 .statusCode(200)
                 .contentType(ContentType.JSON)

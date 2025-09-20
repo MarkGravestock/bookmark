@@ -11,6 +11,7 @@ import org.springframework.http.ResponseEntity;
 import java.util.List;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -46,6 +47,15 @@ public class BookmarkController {
 
     @GetMapping(path = "/bookmarks", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<BookmarkResponse>> getBookmarksByUserId(@RequestParam String userId) {
+        return getBookmarksByUserIdInternal(userId);
+    }
+
+    @GetMapping(path = "/users/{userId}/bookmarks", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<BookmarkResponse>> getUserBookmarks(@PathVariable String userId) {
+        return getBookmarksByUserIdInternal(userId);
+    }
+
+    private ResponseEntity<List<BookmarkResponse>> getBookmarksByUserIdInternal(String userId) {
         try {
             GetBookmarksQuery query = new GetBookmarksQuery(userId);
             var bookmarks = bookmarkApplicationService.getBookmarksByUserId(query);
