@@ -2,6 +2,14 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+### Key Guidance
+- Develop using outside in TDD principles.
+- Ensure that integration tests are preferred over unit tests. Unit test should be used when integration tests become difficult to write 
+    or when the code under test has high complexity.
+- Use a microservice architecture with a single application.
+- Prefer a hexagonal architecture which separates domain logic from infrastructure.
+- Use DDD tactical patterns to structure code.
+
 ## Project Overview
 
 This is a Spring Boot bookmark application built with Java 24 and Gradle. The project uses a multi-module structure with:
