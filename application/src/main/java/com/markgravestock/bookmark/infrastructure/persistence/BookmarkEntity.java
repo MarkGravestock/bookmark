@@ -27,7 +27,7 @@ public class BookmarkEntity {
     @Column(length = 4000)
     private String description;
 
-    @Column(nullable = false, updatable = false)
+    @Column(nullable = false, updatable = false, insertable = false)
     private Instant createdAt;
 
     protected BookmarkEntity() {
@@ -38,13 +38,6 @@ public class BookmarkEntity {
         this.title = title;
         this.url = url;
         this.description = description;
-    }
-
-    @PrePersist
-    public void prePersist() {
-        if (createdAt == null) {
-            createdAt = Instant.now();
-        }
     }
 
     public static BookmarkEntity fromDomain(Bookmark bookmark) {

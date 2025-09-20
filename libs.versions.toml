@@ -25,6 +25,7 @@ junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher
 rest-assured = { module = "io.rest-assured:rest-assured", version.ref = "rest-assured" }
 
 spring-boot-starter-data-jpa = { module = "org.springframework.boot:spring-boot-starter-data-jpa" }
+spring-boot-starter-flyway = { module = "org.springframework.boot:spring-boot-starter-flyway" }
 mssql-jdbc = { module = "com.microsoft.sqlserver:mssql-jdbc" }
 spring-boot-testcontainers = { module = "org.springframework.boot:spring-boot-testcontainers" }
 testcontainers-bom = { module = "org.testcontainers:testcontainers-bom", version.ref = "testcontainers" }
