@@ -47,13 +47,8 @@ public class BookmarkEndpointTest {
 
             postBookmark(validBookmarkRequest)
                 .statusCode(201)
-                .contentType(ContentType.JSON)
-                .body("id", notNullValue())
-                .body("userId", equalTo("user123"))
-                .body("title", equalTo("Spring Boot Documentation"))
-                .body("url", equalTo("https://docs.spring.io/spring-boot/docs/current/reference/html/"))
-                .body("description", equalTo("Official Spring Boot reference documentation"))
-                .body("createdAt", notNullValue());
+                .header("Location", matchesPattern(".*bookmarks/\\d+"))
+                .body(emptyOrNullString());
         }
     }
 

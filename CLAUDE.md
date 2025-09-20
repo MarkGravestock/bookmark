@@ -7,10 +7,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   - Creating a failing test. Then write the code to make it pass. Then refactor in small steps.
 - Ensure that integration tests are preferred over unit tests. Unit test should be used when integration tests become difficult to write 
     or when the code under test has high complexity.
-- Use a microservice architecture with a single application.
 - Prefer a hexagonal architecture which separates domain logic from infrastructure.
 - Use DDD tactical patterns to structure code.
 - Use restful principle to structure endpoints.
+- Prefer using named constants, small methods with meaningful names, and small classes. keep cyclomatic complexity low. Make intent clear in code.
+- Do basic checks before finishing a task. e.g. make sure unused methods are removed, unused imports are removed, etc.
 
 ## Project Overview
 

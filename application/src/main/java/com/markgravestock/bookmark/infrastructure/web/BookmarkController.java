@@ -15,6 +15,9 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+
+import java.net.URI;
 
 @RestController
 public class BookmarkController {
@@ -25,9 +28,9 @@ public class BookmarkController {
         this.bookmarkApplicationService = bookmarkApplicationService;
     }
 
-    @PostMapping(path = "/bookmarks", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping(path = "/bookmarks", consumes = MediaType.APPLICATION_JSON_VALUE)
     @Transactional
-    public ResponseEntity<?> create(@RequestBody CreateBookmarkRequest request) {
+    public ResponseEntity<Void> create(@RequestBody CreateBookmarkRequest request) {
         try {
             CreateBookmarkCommand command = new CreateBookmarkCommand(
                 request.userId(),
@@ -37,8 +40,9 @@ public class BookmarkController {
             );
 
             Bookmark saved = bookmarkApplicationService.createBookmark(command);
-            BookmarkResponse response = BookmarkResponse.fromDomain(saved);
-            return ResponseEntity.status(HttpStatus.CREATED).body(response);
+
+            URI location = buildBookmarkLocationUri(saved);
+            return ResponseEntity.created(location).build();
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().build();
         }
@@ -58,4 +62,11 @@ public class BookmarkController {
       }
     }
 
+    private URI buildBookmarkLocationUri(Bookmark bookmark) {
+        return ServletUriComponentsBuilder
+                .fromCurrentRequest()
+                .path("/{id}")
+                .buildAndExpand(bookmark.getId())
+                .toUri();
+    }
 }
