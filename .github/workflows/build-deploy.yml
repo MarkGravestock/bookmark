@@ -36,6 +36,10 @@ jobs:
         if: always()
         with:
           report_paths: '**/build/test-results/**/TEST-*.xml'
+          detailed_summary: true
+          include_passed: true
+          check_name: 'Test Results'
+          fail_on_failure: true
 
   deploy:
     runs-on: ubuntu-latest

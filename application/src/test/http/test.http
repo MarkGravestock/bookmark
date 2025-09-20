@@ -3,3 +3,19 @@ GET http://localhost:8080/hello
 ###
 
 GET http://localhost:8080/actuator/health
+
+####
+
+POST http://localhost:8080/bookmarks
+Content-Type: application/json
+
+{
+  "userId": "markg",
+  "title": "Google",
+  "url": "https://google.com",
+  "description": "The way to search that does no evil"
+}
+
+####
+
+GET http://localhost:8080/users/markg/bookmarks
