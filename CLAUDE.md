@@ -4,6 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ### Key Guidance
 - Develop using outside in TDD principles.
+  - Creating a failing test. Then write the code to make it pass. Then refactor in small steps.
 - Ensure that integration tests are preferred over unit tests. Unit test should be used when integration tests become difficult to write 
     or when the code under test has high complexity.
 - Use a microservice architecture with a single application.
