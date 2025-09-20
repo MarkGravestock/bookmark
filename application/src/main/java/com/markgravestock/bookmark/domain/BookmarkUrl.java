@@ -1,4 +1,4 @@
-package com.markgravestock.bookmark;
+package com.markgravestock.bookmark.domain;
 
 import java.net.URI;
 

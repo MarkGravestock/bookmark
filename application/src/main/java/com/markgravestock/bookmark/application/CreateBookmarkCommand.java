@@ -1,6 +1,10 @@
-package com.markgravestock.bookmark;
+package com.markgravestock.bookmark.application;
 
-public record CreateBookmarkRequest(
+import com.markgravestock.bookmark.domain.BookmarkTitle;
+import com.markgravestock.bookmark.domain.BookmarkUrl;
+import com.markgravestock.bookmark.domain.UserId;
+
+public record CreateBookmarkCommand(
     String userId,
     String title,
     String url,
