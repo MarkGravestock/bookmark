@@ -14,7 +14,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -41,30 +40,22 @@ public class BookmarkController {
             BookmarkResponse response = BookmarkResponse.fromDomain(saved);
             return ResponseEntity.status(HttpStatus.CREATED).body(response);
         } catch (IllegalArgumentException e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
+            return ResponseEntity.badRequest().build();
         }
-    }
-
-    @GetMapping(path = "/bookmarks", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<BookmarkResponse>> getBookmarksByUserId(@RequestParam String userId) {
-        return getBookmarksByUserIdInternal(userId);
     }
 
     @GetMapping(path = "/users/{userId}/bookmarks", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<BookmarkResponse>> getUserBookmarks(@PathVariable String userId) {
-        return getBookmarksByUserIdInternal(userId);
+      try {
+          GetBookmarksQuery query = new GetBookmarksQuery(userId);
+          var bookmarks = bookmarkApplicationService.getBookmarksByUserId(query);
+          var responses = bookmarks.stream()
+                  .map(BookmarkResponse::fromDomain)
+                  .toList();
+          return ResponseEntity.ok(responses);
+      } catch (IllegalArgumentException e) {
+          return ResponseEntity.badRequest().build();
+      }
     }
 
-    private ResponseEntity<List<BookmarkResponse>> getBookmarksByUserIdInternal(String userId) {
-        try {
-            GetBookmarksQuery query = new GetBookmarksQuery(userId);
-            var bookmarks = bookmarkApplicationService.getBookmarksByUserId(query);
-            var responses = bookmarks.stream()
-                    .map(BookmarkResponse::fromDomain)
-                    .toList();
-            return ResponseEntity.ok(responses);
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().build();
-        }
-    }
 }
