@@ -79,9 +79,31 @@ The Pulumi deployment creates:
    - External ingress on port 8080
    - Azure profile enabled
    - Application Insights connection configured
+   - Azure SQL Database Serverless connection
    - 0.5 CPU and 1Gi memory allocation
 
 The application automatically gets Azure monitoring when deployed, using the connection string from Application Insights.
+
+### Required Configuration for Deployment
+
+**Pulumi Configuration (required for deployment):**
+- `sqlAdminLogin`: SQL Server admin username (non-secret)
+- `sqlAdminPassword`: SQL Server admin password (secret)
+
+**GitHub Actions Secrets (if using CI/CD):**
+Add these secrets to your GitHub repository:
+- `SQL_ADMIN_LOGIN`: Username for Azure SQL Server admin
+- `SQL_ADMIN_PASSWORD`: Password for Azure SQL Server admin
+
+**Local Development:**
+For local development, the application uses TestContainers with SQL Server. No additional configuration needed.
+
+**Azure SQL Database Details:**
+- **Tier**: General Purpose Serverless (GP_S_Gen5)
+- **Capacity**: 1 vCore minimum, 0.5 vCore minimum capacity
+- **Auto-pause**: 60 minutes (minimum setting)
+- **Storage**: 1 GB
+- **Connectivity**: Public network access enabled with firewall rule for Azure services
 
 ## Module Structure
 

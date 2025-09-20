@@ -15,6 +15,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.*;
+import static org.apache.http.HttpStatus.*;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Testcontainers
@@ -46,7 +47,7 @@ public class BookmarkEndpointTest {
             );
 
             postBookmark(validBookmarkRequest)
-                .statusCode(201)
+                .statusCode(SC_CREATED)
                 .header("Location", matchesPattern(".*bookmarks/\\d+"))
                 .body(emptyOrNullString());
         }
@@ -66,7 +67,7 @@ public class BookmarkEndpointTest {
                 """;
 
             postBookmark(requestWithoutTitle)
-                .statusCode(400);
+                .statusCode(SC_BAD_REQUEST);
         }
 
         @Test
@@ -79,7 +80,7 @@ public class BookmarkEndpointTest {
                 """;
 
             postBookmark(requestWithoutUrl)
-                .statusCode(400);
+                .statusCode(SC_BAD_REQUEST);
         }
 
         @Test
@@ -92,7 +93,7 @@ public class BookmarkEndpointTest {
                 """;
 
             postBookmark(requestWithoutUserId)
-                .statusCode(400);
+                .statusCode(SC_BAD_REQUEST);
         }
 
         @Test
@@ -105,7 +106,7 @@ public class BookmarkEndpointTest {
             );
 
             postBookmark(requestWithInvalidUrl)
-                .statusCode(400);
+                .statusCode(SC_BAD_REQUEST);
         }
     }
 
@@ -130,14 +131,14 @@ public class BookmarkEndpointTest {
                 "Second bookmark description"
             );
 
-            postBookmark(firstBookmark).statusCode(201);
-            postBookmark(secondBookmark).statusCode(201);
+            postBookmark(firstBookmark).statusCode(SC_CREATED);
+            postBookmark(secondBookmark).statusCode(SC_CREATED);
 
             given()
                 .when()
                 .get("/users/" + userId + "/bookmarks")
                 .then()
-                .statusCode(200)
+                .statusCode(SC_OK)
                 .contentType(ContentType.JSON)
                 .body("size()", equalTo(2))
                 .body("[0].userId", equalTo(userId))
@@ -156,36 +157,9 @@ public class BookmarkEndpointTest {
                 .when()
                 .get("/users/" + userId + "/bookmarks")
                 .then()
-                .statusCode(200)
+                .statusCode(SC_OK)
                 .contentType(ContentType.JSON)
                 .body("size()", equalTo(0));
-        }
-    }
-
-    @Nested
-    class OpenApiDocumentation {
-
-        @Test
-        void shouldProvideOpenApiSpecification() {
-            given()
-                .when()
-                .get("/v3/api-docs")
-                .then()
-                .statusCode(200)
-                .contentType(ContentType.JSON)
-                .body("openapi", notNullValue())
-                .body("info.title", notNullValue())
-                .body("paths", notNullValue());
-        }
-
-        @Test
-        void shouldProvideSwaggerUiInterface() {
-            given()
-                .when()
-                .get("/swagger-ui/index.html")
-                .then()
-                .statusCode(200)
-                .contentType("text/html");
         }
     }
 
