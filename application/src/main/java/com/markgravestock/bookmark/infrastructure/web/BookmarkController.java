@@ -2,13 +2,18 @@ package com.markgravestock.bookmark.infrastructure.web;
 
 import com.markgravestock.bookmark.application.BookmarkApplicationService;
 import com.markgravestock.bookmark.application.CreateBookmarkCommand;
+import com.markgravestock.bookmark.application.GetBookmarksQuery;
 import com.markgravestock.bookmark.domain.Bookmark;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+
+import java.util.List;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -36,6 +41,20 @@ public class BookmarkController {
             return ResponseEntity.status(HttpStatus.CREATED).body(response);
         } catch (IllegalArgumentException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
+        }
+    }
+
+    @GetMapping(path = "/bookmarks", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<BookmarkResponse>> getBookmarksByUserId(@RequestParam String userId) {
+        try {
+            GetBookmarksQuery query = new GetBookmarksQuery(userId);
+            var bookmarks = bookmarkApplicationService.getBookmarksByUserId(query);
+            var responses = bookmarks.stream()
+                    .map(BookmarkResponse::fromDomain)
+                    .toList();
+            return ResponseEntity.ok(responses);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().build();
         }
     }
 }

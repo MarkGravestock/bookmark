@@ -10,6 +10,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Use a microservice architecture with a single application.
 - Prefer a hexagonal architecture which separates domain logic from infrastructure.
 - Use DDD tactical patterns to structure code.
+- Use restful principle to structure endpoints.
 
 ## Project Overview
 

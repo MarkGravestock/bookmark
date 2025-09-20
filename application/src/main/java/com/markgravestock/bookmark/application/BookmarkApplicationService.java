@@ -4,6 +4,8 @@ import com.markgravestock.bookmark.domain.Bookmark;
 import com.markgravestock.bookmark.domain.BookmarkRepository;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 public class BookmarkApplicationService {
 
@@ -22,5 +24,9 @@ public class BookmarkApplicationService {
         );
 
         return bookmarkRepository.save(bookmark);
+    }
+
+    public List<Bookmark> getBookmarksByUserId(GetBookmarksQuery query) {
+        return bookmarkRepository.findByUserId(query.getUserIdAsValueObject());
     }
 }

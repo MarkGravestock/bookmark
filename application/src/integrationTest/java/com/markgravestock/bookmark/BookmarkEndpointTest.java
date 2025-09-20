@@ -114,6 +114,59 @@ public class BookmarkEndpointTest {
         }
     }
 
+    @Nested
+    class RetrievingBookmarks {
+
+        @Test
+        void shouldReturnAllBookmarksForUser() {
+            String userId = "user456";
+
+            String firstBookmark = validBookmarkJson(
+                userId,
+                "First Bookmark",
+                "https://example1.com",
+                "First bookmark description"
+            );
+
+            String secondBookmark = validBookmarkJson(
+                userId,
+                "Second Bookmark",
+                "https://example2.com",
+                "Second bookmark description"
+            );
+
+            postBookmark(firstBookmark).statusCode(201);
+            postBookmark(secondBookmark).statusCode(201);
+
+            given()
+                .when()
+                .get("/bookmarks?userId=" + userId)
+                .then()
+                .statusCode(200)
+                .contentType(ContentType.JSON)
+                .body("size()", equalTo(2))
+                .body("[0].userId", equalTo(userId))
+                .body("[0].title", equalTo("First Bookmark"))
+                .body("[0].url", equalTo("https://example1.com"))
+                .body("[1].userId", equalTo(userId))
+                .body("[1].title", equalTo("Second Bookmark"))
+                .body("[1].url", equalTo("https://example2.com"));
+        }
+
+        @Test
+        void shouldReturnEmptyListWhenUserHasNoBookmarks() {
+            String userId = "user_with_no_bookmarks";
+
+            given()
+                .when()
+                .get("/bookmarks?userId=" + userId)
+                .then()
+                .statusCode(200)
+                .contentType(ContentType.JSON)
+                .body("size()", equalTo(0));
+        }
+    }
+
     private ValidatableResponse postBookmark(String bookmarkJson) {
         return given()
                 .contentType(ContentType.JSON)

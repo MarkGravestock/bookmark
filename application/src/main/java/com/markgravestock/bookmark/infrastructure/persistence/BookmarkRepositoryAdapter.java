@@ -2,7 +2,10 @@ package com.markgravestock.bookmark.infrastructure.persistence;
 
 import com.markgravestock.bookmark.domain.Bookmark;
 import com.markgravestock.bookmark.domain.BookmarkRepository;
+import com.markgravestock.bookmark.domain.UserId;
 import org.springframework.stereotype.Repository;
+
+import java.util.List;
 
 @Repository
 public class BookmarkRepositoryAdapter implements BookmarkRepository {
@@ -18,5 +21,13 @@ public class BookmarkRepositoryAdapter implements BookmarkRepository {
         BookmarkEntity entity = BookmarkEntity.fromDomain(bookmark);
         BookmarkEntity saved = jpaRepository.save(entity);
         return saved.toDomain();
+    }
+
+    @Override
+    public List<Bookmark> findByUserId(UserId userId) {
+        List<BookmarkEntity> entities = jpaRepository.findByUserId(userId.value());
+        return entities.stream()
+                .map(BookmarkEntity::toDomain)
+                .toList();
     }
 }
