@@ -1,8 +1,0 @@
-name: bookmark-deploy
-description: A TypeScript program to deploy a containerized service on Azure
-runtime:
-  name: nodejs
-  options:
-    packagemanager: npm
-config:
-  azure-native:location: uksouth
