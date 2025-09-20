@@ -1,0 +1,26 @@
+# application.yml
+spring:
+  profiles:
+    active: local
+
+---
+spring:
+  config:
+    activate:
+      on-profile: local
+
+# LGTM will use default configuration for local development
+
+---
+spring:
+  config:
+    activate:
+      on-profile: azure
+  docker:
+    compose:
+      enabled: false
+# Azure Monitor auto-configuration
+azure:
+  monitor:
+    applicationinsights:
+      connection-string: ${APPLICATIONINSIGHTS_CONNECTION_STRING}
