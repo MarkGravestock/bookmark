@@ -1,0 +1,25 @@
+package com.markgravestock.bookmark;
+
+import java.net.URI;
+
+public record BookmarkUrl(String value) {
+
+    public BookmarkUrl {
+        if (value == null || value.trim().isEmpty()) {
+            throw new IllegalArgumentException("URL cannot be null or empty");
+        }
+        if (!isValidHttpUrl(value)) {
+            throw new IllegalArgumentException("Invalid URL format: " + value);
+        }
+    }
+
+    private static boolean isValidHttpUrl(String url) {
+        try {
+            URI uri = URI.create(url);
+            String scheme = uri.getScheme();
+            return ("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme)) && uri.getHost() != null;
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
+    }
+}

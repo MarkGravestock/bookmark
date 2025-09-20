@@ -2,7 +2,9 @@ package com.markgravestock.bookmark;
 
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
+import io.restassured.response.ValidatableResponse;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
@@ -31,23 +33,19 @@ public class BookmarkEndpointTest {
         RestAssured.port = port;
     }
 
-    @Test
-    void shouldCreateBookmarkForUser() {
-        String bookmarkRequest = """
-                {
-                    "userId": "user123",
-                    "title": "Spring Boot Documentation",
-                    "url": "https://docs.spring.io/spring-boot/docs/current/reference/html/",
-                    "description": "Official Spring Boot reference documentation"
-                }
-                """;
+    @Nested
+    class CreatingBookmarks {
 
-        given()
-                .contentType(ContentType.JSON)
-                .body(bookmarkRequest)
-                .when()
-                .post("/bookmarks")
-                .then()
+        @Test
+        void shouldCreateValidBookmark() {
+            String validBookmarkRequest = validBookmarkJson(
+                "user123",
+                "Spring Boot Documentation",
+                "https://docs.spring.io/spring-boot/docs/current/reference/html/",
+                "Official Spring Boot reference documentation"
+            );
+
+            postBookmark(validBookmarkRequest)
                 .statusCode(201)
                 .contentType(ContentType.JSON)
                 .body("id", notNullValue())
@@ -56,42 +54,83 @@ public class BookmarkEndpointTest {
                 .body("url", equalTo("https://docs.spring.io/spring-boot/docs/current/reference/html/"))
                 .body("description", equalTo("Official Spring Boot reference documentation"))
                 .body("createdAt", notNullValue());
+        }
     }
 
-    @Test
-    void shouldReturnBadRequestWhenMissingRequiredFields() {
-        String invalidBookmarkRequest = """
-                {
-                    "userId": "user123"
-                }
-                """;
+    @Nested
+    class ValidationRules {
 
-        given()
-                .contentType(ContentType.JSON)
-                .body(invalidBookmarkRequest)
-                .when()
-                .post("/bookmarks")
-                .then()
-                .statusCode(400);
-    }
-
-    @Test
-    void shouldReturnBadRequestWhenInvalidUrl() {
-        String bookmarkRequest = """
+        @Test
+        void shouldRejectBookmarkWithMissingTitle() {
+            String requestWithoutTitle = """
                 {
                     "userId": "user123",
-                    "title": "Invalid URL Test",
-                    "url": "not-a-valid-url",
-                    "description": "Test with invalid URL"
+                    "url": "https://example.com",
+                    "description": "Missing title"
                 }
                 """;
 
-        given()
+            postBookmark(requestWithoutTitle)
+                .statusCode(400);
+        }
+
+        @Test
+        void shouldRejectBookmarkWithMissingUrl() {
+            String requestWithoutUrl = """
+                {
+                    "userId": "user123",
+                    "title": "Test Title"
+                }
+                """;
+
+            postBookmark(requestWithoutUrl)
+                .statusCode(400);
+        }
+
+        @Test
+        void shouldRejectBookmarkWithMissingUserId() {
+            String requestWithoutUserId = """
+                {
+                    "title": "Test Title",
+                    "url": "https://example.com"
+                }
+                """;
+
+            postBookmark(requestWithoutUserId)
+                .statusCode(400);
+        }
+
+        @Test
+        void shouldRejectBookmarkWithInvalidUrl() {
+            String requestWithInvalidUrl = validBookmarkJson(
+                "user123",
+                "Invalid URL Test",
+                "not-a-valid-url",
+                "Test with invalid URL"
+            );
+
+            postBookmark(requestWithInvalidUrl)
+                .statusCode(400);
+        }
+    }
+
+    private ValidatableResponse postBookmark(String bookmarkJson) {
+        return given()
                 .contentType(ContentType.JSON)
-                .body(bookmarkRequest)
+                .body(bookmarkJson)
                 .when()
                 .post("/bookmarks")
-                .then()
-                .statusCode(400);
+                .then();
+    }
+
+    private String validBookmarkJson(String userId, String title, String url, String description) {
+        return """
+                {
+                    "userId": "%s",
+                    "title": "%s",
+                    "url": "%s",
+                    "description": "%s"
+                }
+                """.formatted(userId, title, url, description);
     }
 }
