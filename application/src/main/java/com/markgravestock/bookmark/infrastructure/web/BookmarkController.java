@@ -4,7 +4,11 @@ import com.markgravestock.bookmark.application.BookmarkApplicationService;
 import com.markgravestock.bookmark.application.CreateBookmarkCommand;
 import com.markgravestock.bookmark.application.GetBookmarksQuery;
 import com.markgravestock.bookmark.domain.Bookmark;
-import org.springframework.http.HttpStatus;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
@@ -20,6 +24,7 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import java.net.URI;
 
 @RestController
+@Tag(name = "Bookmarks", description = "Bookmark management API")
 public class BookmarkController {
 
     private final BookmarkApplicationService bookmarkApplicationService;
@@ -30,6 +35,11 @@ public class BookmarkController {
 
     @PostMapping(path = "/bookmarks", consumes = MediaType.APPLICATION_JSON_VALUE)
     @Transactional
+    @Operation(summary = "Create a new bookmark", description = "Creates a new bookmark and returns its location")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "201", description = "Bookmark created successfully"),
+        @ApiResponse(responseCode = "400", description = "Invalid bookmark data")
+    })
     public ResponseEntity<Void> create(@RequestBody CreateBookmarkRequest request) {
         try {
             CreateBookmarkCommand command = new CreateBookmarkCommand(
@@ -49,7 +59,14 @@ public class BookmarkController {
     }
 
     @GetMapping(path = "/users/{userId}/bookmarks", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<BookmarkResponse>> getUserBookmarks(@PathVariable String userId) {
+    @Operation(summary = "Get bookmarks for a user", description = "Retrieves all bookmarks for the specified user")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Bookmarks retrieved successfully"),
+        @ApiResponse(responseCode = "400", description = "Invalid user ID")
+    })
+    public ResponseEntity<List<BookmarkResponse>> getUserBookmarks(
+            @Parameter(description = "User ID to retrieve bookmarks for", required = true)
+            @PathVariable String userId) {
       try {
           GetBookmarksQuery query = new GetBookmarksQuery(userId);
           var bookmarks = bookmarkApplicationService.getBookmarksByUserId(query);

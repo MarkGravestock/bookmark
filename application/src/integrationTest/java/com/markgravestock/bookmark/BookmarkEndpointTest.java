@@ -162,6 +162,33 @@ public class BookmarkEndpointTest {
         }
     }
 
+    @Nested
+    class OpenApiDocumentation {
+
+        @Test
+        void shouldProvideOpenApiSpecification() {
+            given()
+                .when()
+                .get("/v3/api-docs")
+                .then()
+                .statusCode(200)
+                .contentType(ContentType.JSON)
+                .body("openapi", notNullValue())
+                .body("info.title", notNullValue())
+                .body("paths", notNullValue());
+        }
+
+        @Test
+        void shouldProvideSwaggerUiInterface() {
+            given()
+                .when()
+                .get("/swagger-ui/index.html")
+                .then()
+                .statusCode(200)
+                .contentType("text/html");
+        }
+    }
+
     private ValidatableResponse postBookmark(String bookmarkJson) {
         return given()
                 .contentType(ContentType.JSON)

@@ -36,6 +36,7 @@ dependencies {
     implementation(libs.spring.boot.starter.data.jpa)
     implementation("org.flywaydb:flyway-core")
     implementation("org.flywaydb:flyway-sqlserver")
+    implementation(libs.springdoc.openapi.starter.webmvc.ui)
     implementation(libs.opentelemetry.spring.boot.starter)
     implementation(libs.azure.monitor.opentelemetry.autoconfigure)
     implementation(libs.spring.cloud.starter.bootstrap)
