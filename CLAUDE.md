@@ -11,7 +11,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Use DDD tactical patterns to structure code.
 - Use restful principle to structure endpoints.
 - Prefer using named constants, small methods with meaningful names, and small classes. keep cyclomatic complexity low. Make intent clear in code.
-- Do basic checks before finishing a task. e.g. make sure unused methods are removed, unused imports are removed, etc.
+- Do basic checks before finishing a task. e.g. make sure unused methods are removed, unused imports are removed, ensure all tests pass etc.
 
 ## Project Overview
 
