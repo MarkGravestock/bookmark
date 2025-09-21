@@ -41,21 +41,17 @@ public class BookmarkController {
         @ApiResponse(responseCode = "400", description = "Invalid bookmark data")
     })
     public ResponseEntity<Void> create(@RequestBody CreateBookmarkRequest request) {
-        try {
-            CreateBookmarkCommand command = new CreateBookmarkCommand(
-                request.userId(),
-                request.title(),
-                request.url(),
-                request.description()
-            );
+        CreateBookmarkCommand command = new CreateBookmarkCommand(
+            request.userId(),
+            request.title(),
+            request.url(),
+            request.description()
+        );
 
-            Bookmark saved = bookmarkApplicationService.createBookmark(command);
+        Bookmark saved = bookmarkApplicationService.createBookmark(command);
 
-            URI location = buildBookmarkLocationUri(saved);
-            return ResponseEntity.created(location).build();
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().build();
-        }
+        URI location = buildBookmarkLocationUri(saved);
+        return ResponseEntity.created(location).build();
     }
 
     @GetMapping(path = "/users/{userId}/bookmarks", produces = MediaType.APPLICATION_JSON_VALUE)
@@ -67,16 +63,26 @@ public class BookmarkController {
     public ResponseEntity<List<BookmarkResponse>> getUserBookmarks(
             @Parameter(description = "User ID to retrieve bookmarks for", required = true)
             @PathVariable String userId) {
-      try {
-          GetBookmarksQuery query = new GetBookmarksQuery(userId);
-          var bookmarks = bookmarkApplicationService.getBookmarksByUserId(query);
-          var responses = bookmarks.stream()
-                  .map(BookmarkResponse::fromDomain)
-                  .toList();
-          return ResponseEntity.ok(responses);
-      } catch (IllegalArgumentException e) {
-          return ResponseEntity.badRequest().build();
-      }
+        GetBookmarksQuery query = new GetBookmarksQuery(userId);
+        var bookmarks = bookmarkApplicationService.getBookmarksByUserId(query);
+        var responses = bookmarks.stream()
+                .map(BookmarkResponse::fromDomain)
+                .toList();
+        return ResponseEntity.ok(responses);
+    }
+
+    @GetMapping(path = "/bookmarks/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(summary = "Get bookmark by ID", description = "Retrieves a specific bookmark by its ID")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Bookmark retrieved successfully"),
+        @ApiResponse(responseCode = "404", description = "Bookmark not found")
+    })
+    public ResponseEntity<BookmarkResponse> getBookmarkById(
+            @Parameter(description = "Bookmark ID", required = true)
+            @PathVariable Long id) {
+        var bookmark = bookmarkApplicationService.getBookmarkById(id);
+        var response = BookmarkResponse.fromDomain(bookmark);
+        return ResponseEntity.ok(response);
     }
 
     private URI buildBookmarkLocationUri(Bookmark bookmark) {

@@ -1,0 +1,142 @@
+package com.markgravestock.bookmark.infrastructure.web;
+
+import io.restassured.RestAssured;
+import io.restassured.http.ContentType;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.testcontainers.containers.MSSQLServerContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+
+import static io.restassured.RestAssured.given;
+import static org.hamcrest.Matchers.*;
+
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@Testcontainers
+class Rfc7807ErrorResponsesTest {
+
+    @Container
+    @ServiceConnection
+    static MSSQLServerContainer<?> mssqlContainer = new MSSQLServerContainer<>("mcr.microsoft.com/mssql/server:2022-latest")
+            .acceptLicense();
+
+    @LocalServerPort
+    private int port;
+
+    @BeforeEach
+    void setUp() {
+        RestAssured.port = port;
+    }
+
+    @Test
+    void should_return_rfc7807_problem_detail_for_bookmark_not_found() {
+        given()
+            .when()
+            .get("/bookmarks/999")
+            .then()
+            .statusCode(404)
+            .contentType(ContentType.JSON)
+            .body("type", equalTo("https://bookmark-api.example.com/problems/bookmark-not-found"))
+            .body("title", equalTo("Bookmark Not Found"))
+            .body("status", equalTo(404))
+            .body("detail", containsString("Bookmark with ID 999 not found"))
+            .body("instance", notNullValue())
+            .body("timestamp", notNullValue())
+            .body("bookmarkId", equalTo(999));
+    }
+
+    @Test
+    void should_return_rfc7807_problem_detail_for_invalid_bookmark_data() {
+        given()
+            .contentType(ContentType.JSON)
+            .body("""
+                {
+                    "title": "",
+                    "url": "https://example.com",
+                    "userId": "user123"
+                }
+                """)
+            .when()
+            .post("/bookmarks")
+            .then()
+            .statusCode(400)
+            .contentType(ContentType.JSON)
+            .body("type", equalTo("https://bookmark-api.example.com/problems/invalid-bookmark-data"))
+            .body("title", equalTo("Invalid Bookmark Data"))
+            .body("status", equalTo(400))
+            .body("detail", containsString("Invalid title"))
+            .body("instance", notNullValue())
+            .body("timestamp", notNullValue())
+            .body("fieldName", equalTo("title"));
+    }
+
+    @Test
+    void should_return_rfc7807_problem_detail_for_invalid_url() {
+        given()
+            .contentType(ContentType.JSON)
+            .body("""
+                {
+                    "title": "Valid Title",
+                    "url": "not-a-valid-url",
+                    "userId": "user123"
+                }
+                """)
+            .when()
+            .post("/bookmarks")
+            .then()
+            .statusCode(400)
+            .contentType(ContentType.JSON)
+            .body("type", equalTo("https://bookmark-api.example.com/problems/invalid-bookmark-data"))
+            .body("title", equalTo("Invalid Bookmark Data"))
+            .body("status", equalTo(400))
+            .body("detail", containsString("Invalid url"))
+            .body("instance", notNullValue())
+            .body("timestamp", notNullValue())
+            .body("fieldName", equalTo("url"));
+    }
+
+    @Test
+    void should_return_rfc7807_problem_detail_for_duplicate_bookmark() {
+        // First, create a bookmark
+        given()
+            .contentType(ContentType.JSON)
+            .body("""
+                {
+                    "title": "Example",
+                    "url": "https://example.com",
+                    "userId": "user123"
+                }
+                """)
+            .when()
+            .post("/bookmarks")
+            .then()
+            .statusCode(201);
+
+        // Try to create the same bookmark again
+        given()
+            .contentType(ContentType.JSON)
+            .body("""
+                {
+                    "title": "Example Duplicate",
+                    "url": "https://example.com",
+                    "userId": "user123"
+                }
+                """)
+            .when()
+            .post("/bookmarks")
+            .then()
+            .statusCode(409)
+            .contentType(ContentType.JSON)
+            .body("type", equalTo("https://bookmark-api.example.com/problems/duplicate-bookmark"))
+            .body("title", equalTo("Duplicate Bookmark"))
+            .body("status", equalTo(409))
+            .body("detail", containsString("already exists"))
+            .body("instance", notNullValue())
+            .body("timestamp", notNullValue())
+            .body("url", equalTo("https://example.com"))
+            .body("userId", equalTo("user123"));
+    }
+}

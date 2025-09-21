@@ -1,7 +1,9 @@
 package com.markgravestock.bookmark.application;
 
 import com.markgravestock.bookmark.domain.Bookmark;
+import com.markgravestock.bookmark.domain.BookmarkNotFoundException;
 import com.markgravestock.bookmark.domain.BookmarkRepository;
+import com.markgravestock.bookmark.domain.DuplicateBookmarkException;
 import org.jmolecules.architecture.onion.classical.ApplicationServiceRing;
 import org.springframework.stereotype.Service;
 
@@ -18,10 +20,17 @@ public class BookmarkApplicationService {
     }
 
     public Bookmark createBookmark(CreateBookmarkCommand command) {
+        var userId = command.getUserIdAsValueObject();
+        var url = command.getUrlAsValueObject();
+
+        if (bookmarkRepository.existsByUserIdAndUrl(userId, url)) {
+            throw new DuplicateBookmarkException(url.value(), userId.value());
+        }
+
         Bookmark bookmark = Bookmark.create(
-            command.getUserIdAsValueObject(),
+            userId,
             command.getTitleAsValueObject(),
-            command.getUrlAsValueObject(),
+            url,
             command.description()
         );
 
@@ -30,5 +39,10 @@ public class BookmarkApplicationService {
 
     public List<Bookmark> getBookmarksByUserId(GetBookmarksQuery query) {
         return bookmarkRepository.findByUserId(query.getUserIdAsValueObject());
+    }
+
+    public Bookmark getBookmarkById(Long id) {
+        return bookmarkRepository.findById(id)
+            .orElseThrow(() -> new BookmarkNotFoundException(id));
     }
 }

@@ -1,2 +1,5 @@
 - Separate Flyway and application users (post deployment)
 - add authentication (post deployment)
+- Problem Reporting
+- Structured Logging
+- Lombok to reduce boilerplate 

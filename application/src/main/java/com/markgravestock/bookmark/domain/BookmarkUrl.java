@@ -8,10 +8,10 @@ public record BookmarkUrl(String value) {
 
     public BookmarkUrl {
         if (value == null || value.trim().isEmpty()) {
-            throw new IllegalArgumentException("URL cannot be null or empty");
+            throw new InvalidBookmarkDataException("url", "cannot be null or empty");
         }
         if (!isValidHttpUrl(value)) {
-            throw new IllegalArgumentException("Invalid URL format: " + value);
+            throw new InvalidBookmarkDataException("url", "invalid format: " + value);
         }
     }
 
