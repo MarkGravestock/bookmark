@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Ensure that integration tests are preferred over unit tests. Unit test should be used when integration tests become difficult to write
     or when the code under test has high complexity.
 - Prefer a hexagonal architecture which separates domain logic from infrastructure.
-- Use DDD tactical patterns to structure code.
+- Use DDD tactical patterns to structure code. Refer to projects mentioned in [this page](https://github.com/MarkGravestock/DDD-Resources/blob/master/DDD_Examples.md)
 - Use restful principle to structure endpoints.
 - Prefer using named constants, small methods with meaningful names, and small classes. keep cyclomatic complexity low. Make intent clear in code.
 - Do basic checks before finishing a task. e.g. make sure unused methods are removed, unused imports are removed, ensure all tests pass etc.
