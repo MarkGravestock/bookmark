@@ -9,6 +9,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
@@ -25,13 +26,10 @@ import java.net.URI;
 
 @RestController
 @Tag(name = "Bookmarks", description = "Bookmark management API")
+@RequiredArgsConstructor
 public class BookmarkController {
 
     private final BookmarkApplicationService bookmarkApplicationService;
-
-    public BookmarkController(BookmarkApplicationService bookmarkApplicationService) {
-        this.bookmarkApplicationService = bookmarkApplicationService;
-    }
 
     @PostMapping(path = "/bookmarks", consumes = MediaType.APPLICATION_JSON_VALUE)
     @Transactional

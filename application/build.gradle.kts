@@ -45,6 +45,9 @@ dependencies {
     implementation(libs.jmolecules.onion.architecture)
     runtimeOnly(libs.mssql.jdbc)
 
+    compileOnly(libs.lombok)
+    annotationProcessor(libs.lombok)
+
     developmentOnly(libs.spring.boot.devtools)
     developmentOnly(libs.spring.boot.docker.compose)
 
@@ -70,6 +73,8 @@ testing {
                 implementation(libs.testcontainers.junit.jupiter)
                 implementation(libs.testcontainers.mssqlserver)
                 implementation(libs.spring.boot.testcontainers)
+                compileOnly(libs.lombok)
+                annotationProcessor(libs.lombok)
                 runtimeOnly(libs.junit.platform.launcher)
                 runtimeOnly(libs.mssql.jdbc)
             }

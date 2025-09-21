@@ -8,7 +8,9 @@
       "WebFetch(domain:www.baeldung.com)",
       "Bash(cat:*)",
       "Bash(rm:*)",
-      "Bash(mvn compile:*)"
+      "Bash(mvn compile:*)",
+      "Bash(.gradlew.bat compileJava)",
+      "Bash(gradle:*)"
     ],
     "deny": [],
     "ask": []

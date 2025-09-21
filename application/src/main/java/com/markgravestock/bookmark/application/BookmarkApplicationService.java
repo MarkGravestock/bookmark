@@ -4,6 +4,7 @@ import com.markgravestock.bookmark.domain.Bookmark;
 import com.markgravestock.bookmark.domain.BookmarkNotFoundException;
 import com.markgravestock.bookmark.domain.BookmarkRepository;
 import com.markgravestock.bookmark.domain.DuplicateBookmarkException;
+import lombok.RequiredArgsConstructor;
 import org.jmolecules.architecture.onion.classical.ApplicationServiceRing;
 import org.springframework.stereotype.Service;
 
@@ -11,13 +12,10 @@ import java.util.List;
 
 @ApplicationServiceRing
 @Service
+@RequiredArgsConstructor
 public class BookmarkApplicationService {
 
     private final BookmarkRepository bookmarkRepository;
-
-    public BookmarkApplicationService(BookmarkRepository bookmarkRepository) {
-        this.bookmarkRepository = bookmarkRepository;
-    }
 
     public Bookmark createBookmark(CreateBookmarkCommand command) {
         var userId = command.getUserIdAsValueObject();

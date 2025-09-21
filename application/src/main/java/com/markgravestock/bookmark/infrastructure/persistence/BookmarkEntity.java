@@ -5,10 +5,14 @@ import com.markgravestock.bookmark.domain.BookmarkTitle;
 import com.markgravestock.bookmark.domain.BookmarkUrl;
 import com.markgravestock.bookmark.domain.UserId;
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 import java.time.Instant;
 
 @Entity
 @Table(name = "bookmarks")
+@Getter
+@NoArgsConstructor(access = lombok.AccessLevel.PROTECTED)
 public class BookmarkEntity {
 
     @Id
@@ -29,9 +33,6 @@ public class BookmarkEntity {
 
     @Column(nullable = false, updatable = false, insertable = false)
     private Instant createdAt;
-
-    protected BookmarkEntity() {
-    }
 
     public BookmarkEntity(String userId, String title, String url, String description) {
         this.userId = userId;
@@ -63,27 +64,4 @@ public class BookmarkEntity {
         );
     }
 
-    public Long getId() {
-        return id;
-    }
-
-    public String getUserId() {
-        return userId;
-    }
-
-    public String getTitle() {
-        return title;
-    }
-
-    public String getUrl() {
-        return url;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public Instant getCreatedAt() {
-        return createdAt;
-    }
 }

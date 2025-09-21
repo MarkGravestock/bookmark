@@ -1,5 +1,8 @@
 package com.markgravestock.bookmark.domain;
 
+import lombok.Getter;
+
+@Getter
 public class DuplicateBookmarkException extends RuntimeException {
 
     private final String url;
@@ -9,13 +12,5 @@ public class DuplicateBookmarkException extends RuntimeException {
         super("Bookmark with URL '" + url + "' already exists for user " + userId);
         this.url = url;
         this.userId = userId;
-    }
-
-    public String getUrl() {
-        return url;
-    }
-
-    public String getUserId() {
-        return userId;
     }
 }

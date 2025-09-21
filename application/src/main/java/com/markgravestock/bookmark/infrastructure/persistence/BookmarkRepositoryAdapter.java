@@ -4,19 +4,17 @@ import com.markgravestock.bookmark.domain.Bookmark;
 import com.markgravestock.bookmark.domain.BookmarkRepository;
 import com.markgravestock.bookmark.domain.BookmarkUrl;
 import com.markgravestock.bookmark.domain.UserId;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
 
 @Repository
+@RequiredArgsConstructor
 public class BookmarkRepositoryAdapter implements BookmarkRepository {
 
     private final JpaBookmarkRepository jpaRepository;
-
-    public BookmarkRepositoryAdapter(JpaBookmarkRepository jpaRepository) {
-        this.jpaRepository = jpaRepository;
-    }
 
     @Override
     public Bookmark save(Bookmark bookmark) {
