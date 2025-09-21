@@ -1,5 +1,3 @@
 - Separate Flyway and application users (post deployment)
 - add authentication (post deployment)
-- Structured Logging
-- Lombok to reduce boilerplate
 - Look at Vavr for functional programming

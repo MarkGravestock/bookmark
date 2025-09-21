@@ -10,7 +10,8 @@
       "Bash(rm:*)",
       "Bash(mvn compile:*)",
       "Bash(.gradlew.bat compileJava)",
-      "Bash(gradle:*)"
+      "Bash(gradle:*)",
+      "Bash(curl:*)"
     ],
     "deny": [],
     "ask": []

@@ -10,6 +10,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
@@ -27,6 +28,7 @@ import java.net.URI;
 @RestController
 @Tag(name = "Bookmarks", description = "Bookmark management API")
 @RequiredArgsConstructor
+@Slf4j
 public class BookmarkController {
 
     private final BookmarkApplicationService bookmarkApplicationService;
@@ -39,6 +41,14 @@ public class BookmarkController {
         @ApiResponse(responseCode = "400", description = "Invalid bookmark data")
     })
     public ResponseEntity<Void> create(@RequestBody CreateBookmarkRequest request) {
+
+        log.atInfo()
+            .addKeyValue("operation", "create_bookmark")
+            .addKeyValue("userId", request.userId())
+            .addKeyValue("url", request.url())
+            .addKeyValue("title", request.title())
+            .log("Creating bookmark");
+
         CreateBookmarkCommand command = new CreateBookmarkCommand(
             request.userId(),
             request.title(),
@@ -47,6 +57,13 @@ public class BookmarkController {
         );
 
         Bookmark saved = bookmarkApplicationService.createBookmark(command);
+
+        log.atInfo()
+            .addKeyValue("operation", "bookmark_created")
+            .addKeyValue("bookmarkId", saved.getId())
+            .addKeyValue("userId", saved.getUserId().value())
+            .addKeyValue("url", saved.getUrl().value())
+            .log("Bookmark created successfully");
 
         URI location = buildBookmarkLocationUri(saved);
         return ResponseEntity.created(location).build();
