@@ -12,7 +12,7 @@ Content-Type: application/json
 {
   "userId": "markg",
   "title": "Nexus2",
-  "url": "https://2nexus3.com",
+  "url": "https://2nexus4.com",
   "description": "The way to search that does no evil"
 }
 
@@ -22,4 +22,4 @@ GET http://localhost:8080/users/markg/bookmarks
 
 ####
 
-GET http://localhost:8080/bookmarks/3
+GET http://localhost:8080/bookmarks/1

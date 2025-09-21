@@ -7,27 +7,26 @@ import java.time.Duration;
 import static io.gatling.javaapi.core.CoreDsl.*;
 import static io.gatling.javaapi.http.HttpDsl.*;
 
-public class HelloSimulation extends Simulation {
+public class GetBookmarksSimulation extends Simulation {
 
   private final String baseUrl = System.getProperty("BASE_URL", "http://localhost:8080");
 
   private final HttpProtocolBuilder httpProtocol = http
       .baseUrl(baseUrl)
-      .acceptHeader("text/plain");
+      .acceptHeader("application/json");
 
   private final ScenarioBuilder scn = scenario("Hello endpoint load")
-      // 10 users will each perform 100 requests -> 1000 total requests
-      .repeat(100).on(
+      .repeat(1000).on(
           exec(
-              http("GET /hello")
-                  .get("/hello")
+              http("GET /users/markg/bookmarks")
+                  .get("/users/markg/bookmarks")
                   .check(status().is(200))
-          ).pause(Duration.ofMillis(100))
+          ).pause(Duration.ofMillis(1))
       );
 
   {
     setUp(
-        scn.injectOpen(atOnceUsers(50))
+        scn.injectOpen(atOnceUsers(100))
     ).protocols(httpProtocol);
   }
 }
