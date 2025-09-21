@@ -1,7 +1,9 @@
 package com.markgravestock.bookmark.domain;
 
 import java.net.URI;
+import org.jmolecules.ddd.annotation.ValueObject;
 
+@ValueObject
 public record BookmarkUrl(String value) {
 
     public BookmarkUrl {

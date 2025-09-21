@@ -1,8 +1,12 @@
 package com.markgravestock.bookmark.domain;
 
 import java.time.Instant;
+import org.jmolecules.ddd.annotation.Entity;
+import org.jmolecules.ddd.annotation.Identity;
 
+@Entity
 public class Bookmark {
+    @Identity
     private final Long id;
     private final UserId userId;
     private final BookmarkTitle title;

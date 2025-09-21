@@ -41,6 +41,8 @@ dependencies {
     implementation(libs.opentelemetry.spring.boot.starter)
     implementation(libs.azure.monitor.opentelemetry.autoconfigure)
     implementation(libs.spring.cloud.starter.bootstrap)
+    implementation(libs.jmolecules.ddd)
+    implementation(libs.jmolecules.onion.architecture)
     runtimeOnly(libs.mssql.jdbc)
 
     developmentOnly(libs.spring.boot.devtools)

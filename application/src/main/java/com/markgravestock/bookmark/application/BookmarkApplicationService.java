@@ -2,10 +2,12 @@ package com.markgravestock.bookmark.application;
 
 import com.markgravestock.bookmark.domain.Bookmark;
 import com.markgravestock.bookmark.domain.BookmarkRepository;
+import org.jmolecules.architecture.onion.classical.ApplicationServiceRing;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+@ApplicationServiceRing
 @Service
 public class BookmarkApplicationService {
 

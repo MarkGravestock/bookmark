@@ -1,5 +1,8 @@
 package com.markgravestock.bookmark.domain;
 
+import org.jmolecules.ddd.annotation.ValueObject;
+
+@ValueObject
 public record BookmarkTitle(String value) {
 
     public BookmarkTitle {
