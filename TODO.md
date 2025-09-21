@@ -1,1 +1,2 @@
-- Open API Docs
+- Separate Flyway and application users (post deployment)
+- add authentication (post deployment)
