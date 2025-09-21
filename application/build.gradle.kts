@@ -51,6 +51,8 @@ dependencies {
     testImplementation(libs.spring.boot.starter.test)
     testImplementation(libs.testcontainers.junit.jupiter)
     testImplementation(libs.testcontainers.mssqlserver)
+    testImplementation(libs.archunit.junit5)
+    testImplementation(libs.jmolecules.archunit)
 
     testRuntimeOnly(libs.junit.platform.launcher)
 }

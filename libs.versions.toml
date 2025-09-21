@@ -7,6 +7,8 @@ spring-cloud = "2025.0.0"
 testcontainers = "1.21.3"
 springdoc-openapi = "2.7.0"
 jmolecules = "1.9.0"
+jmolecules-integrations = "0.28.0"
+archunit = "1.3.0"
 
 [libraries]
 spring-boot-starter-web = { module = "org.springframework.boot:spring-boot-starter-web" }
@@ -39,6 +41,9 @@ springdoc-openapi-starter-webmvc-ui = { module = "org.springdoc:springdoc-openap
 
 jmolecules-ddd = { module = "org.jmolecules:jmolecules-ddd", version.ref = "jmolecules" }
 jmolecules-onion-architecture = { module = "org.jmolecules:jmolecules-onion-architecture", version.ref = "jmolecules" }
+jmolecules-archunit = { module = "org.jmolecules.integrations:jmolecules-archunit", version.ref = "jmolecules-integrations" }
+
+archunit-junit5 = { module = "com.tngtech.archunit:archunit-junit5", version.ref = "archunit" }
 
 
 [plugins]

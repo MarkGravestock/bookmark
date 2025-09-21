@@ -5,7 +5,9 @@
       "Bash(./gradlew:*)",
       "WebSearch",
       "WebFetch(domain:github.com)",
-      "WebFetch(domain:www.baeldung.com)"
+      "WebFetch(domain:www.baeldung.com)",
+      "Bash(cat:*)",
+      "Bash(rm:*)"
     ],
     "deny": [],
     "ask": []

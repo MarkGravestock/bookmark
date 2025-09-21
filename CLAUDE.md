@@ -13,6 +13,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Prefer using named constants, small methods with meaningful names, and small classes. keep cyclomatic complexity low. Make intent clear in code.
 - Do basic checks before finishing a task. e.g. make sure unused methods are removed, unused imports are removed, ensure all tests pass etc.
 - **IMPORTANT**: Always use the Gradle version catalog (libs.versions.toml) for dependency management. Never add dependencies directly as strings in build.gradle.kts - always add them to the version catalog first, then reference them using `libs.` notation.
+### Key Java Rules
+- Use var where possible
+- don't leave commented out code
+- use comments to explain why you're doing something only, otherwise focus on meaningful code name and refactor to express intent
 
 ## Project Overview
 
