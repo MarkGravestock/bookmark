@@ -16,7 +16,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ### Key Java Rules
 - Use var where possible
 - don't leave commented out code
-- use comments to explain why you're doing something only, otherwise focus on meaningful code name and refactor to express intent
+- use comments to explain why you're doing something only, otherwise focus on meaningful code name and refactor to express intenti 
 
 ## Project Overview
 
