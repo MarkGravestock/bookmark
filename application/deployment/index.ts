@@ -66,7 +66,7 @@ const credentials = containerregistry.listRegistryCredentialsOutput({
 const adminUsername = credentials.apply((c: containerregistry.ListRegistryCredentialsResult) => c.username!);
 const adminPassword = credentials.apply((c: containerregistry.ListRegistryCredentialsResult) => c.passwords![0].value!);
 
-const customImage = "bookmark";
+const customImage = "application";
 const tag = "latest";
 const localTag = '0.0.1-SNAPSHOT';
 
