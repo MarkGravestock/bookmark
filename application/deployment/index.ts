@@ -33,45 +33,11 @@ const workspaceSharedKeys = operationalinsights.getSharedKeysOutput({
   workspaceName: workspace.name,
 });
 
-// Azure SQL Database Serverless
-const config = new pulumi.Config();
-const sqlAdminLogin = config.require("sqlAdminLogin");
-const sqlAdminPassword = config.requireSecret("sqlAdminPassword");
-
-const sqlServer = new sql.Server("bookmarksqlserver", {
-  resourceGroupName: resourceGroupName,
-  serverName: "bookmark-sql-server",
-  location: resourceGroup.then(r => r.location),
-  administratorLogin: sqlAdminLogin,
-  administratorLoginPassword: sqlAdminPassword,
-  version: "12.0",
-  publicNetworkAccess: "Enabled",
-});
-
-const database = new sql.Database("bookmarkdb", {
-  resourceGroupName: resourceGroupName,
-  serverName: sqlServer.name,
-  databaseName: "bookmark",
-  location: resourceGroup.then(r => r.location),
-  sku: {
-    name: "GP_S_Gen5",
-    tier: "GeneralPurpose",
-    family: "Gen5",
-    capacity: 1, // Minimum capacity for serverless
-  },
-  autoPauseDelay: 60, // Auto-pause after 1 hour (minimum setting)
-  minCapacity: 0.5, // Minimum vCore capacity
-  maxSizeBytes: 1073741824, // 1 GB
-});
-
-// Firewall rule to allow Azure services
-const firewallRule = new sql.FirewallRule("allowazureservices", {
-  resourceGroupName: resourceGroupName,
-  serverName: sqlServer.name,
-  firewallRuleName: "AllowAzureServices",
-  startIpAddress: "0.0.0.0",
-  endIpAddress: "0.0.0.0",
-});
+// Database will be created separately via Azure CLI
+const sqlServerName = "bookmark-sql-server";
+const databaseName = "bookmark-sql-server";
+const sqlAdminLogin = process.env.SQL_ADMIN_LOGIN || "sqladmin";
+const sqlAdminPassword = process.env.SQL_ADMIN_PASSWORD;
 
 const managedEnv = new app.ManagedEnvironment("bookmarkenv", {
   resourceGroupName: resourceGroupName,
@@ -140,11 +106,10 @@ const containerApp = new app.ContainerApp("bookmarkapp", {
       env: [
         {name: "APPLICATIONINSIGHTS_CONNECTION_STRING", value: appInsights.connectionString },
         {name: "SPRING_PROFILES_ACTIVE", value: "azure"},
-        {name: "SPRING_DATASOURCE_URL", value: pulumi.interpolate`jdbc:sqlserver://${sqlServer.name}.database.windows.net:1433;database=${database.name};encrypt=true;trustServerCertificate=false;hostNameInCertificate=*.database.windows.net;loginTimeout=30;`},
+        {name: "SPRING_DATASOURCE_URL", value: `jdbc:sqlserver://${sqlServerName}.database.windows.net:1433;database=${databaseName};encrypt=true;trustServerCertificate=false;hostNameInCertificate=*.database.windows.net;loginTimeout=30;`},
         {name: "SPRING_DATASOURCE_USERNAME", value: sqlAdminLogin},
         {name: "SPRING_DATASOURCE_PASSWORD", secretRef: "sql-password"},
         {name: "SPRING_DATASOURCE_DRIVER_CLASS_NAME", value: "com.microsoft.sqlserver.jdbc.SQLServerDriver"},
-        {name: "SPRING_JPA_DATABASE_PLATFORM", value: "org.hibernate.dialect.SQLServerDialect"},
       ],
       resources: {
         cpu: 0.5,
