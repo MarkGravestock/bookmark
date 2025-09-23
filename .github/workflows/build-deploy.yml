@@ -71,7 +71,7 @@ jobs:
         with:
           command: up
           stack-name: dev
-          work-dir: ./deployment
+          work-dir: ./application/deployment
         env:
           ARM_SUBSCRIPTION_ID: ${{ secrets.SUBSCRIPTIONID }}
           ARM_TENANT_ID: ${{ secrets.TENANT_ID }}
@@ -91,7 +91,7 @@ jobs:
           APP_URL=$(pulumi stack output url --stack dev)
           echo "Application deployed to: $APP_URL"
           echo "APP_URL=$APP_URL" >> $GITHUB_ENV
-        working-directory: ./deployment
+        working-directory: ./application/deployment
         env:
           ARM_SUBSCRIPTION_ID: ${{ secrets.SUBSCRIPTIONID }}
           ARM_TENANT_ID: ${{ secrets.TENANT_ID }}
