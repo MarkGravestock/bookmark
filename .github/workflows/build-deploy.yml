@@ -56,7 +56,7 @@ jobs:
         with:
           node-version: '22'
           azure-credentials: ${{ secrets.AZURE_CREDENTIALS }}
-          workdir: ./deployment
+          workdir: ./application/deployment
           arm-subscription-id: ${{ secrets.SUBSCRIPTIONID }}
           arm-tenant-id: ${{ secrets.TENANT_ID }}
           arm-client-id: ${{ secrets.CLIENT_ID }}
