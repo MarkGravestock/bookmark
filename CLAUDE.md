@@ -1,5 +1,14 @@
 # CLAUDE.md
 
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Important
+
+- ALL instructions within this document MUST BE FOLLOWED, these are not optional unless explicitly stated.
+- ASK FOR CLARIFICATION If you are uncertain of anything within the document.
+- DO NOT edit more code than you have to.
+- DO NOT WASTE TOKENS, be succinct and concise.
+
 ## Core Development Rules (in priority order)
 
 ### 1. TDD Workflow - MANDATORY
@@ -23,18 +32,6 @@
 - Ensure all tests pass before finishing
 
 ### 4. Architecture
-- Hexagonal architecture (Domain → Application → Infrastructure)
-- DDD tactical patterns
+- Use a Hexagonal architecture (Domain → Application → Infrastructure)
+- Use DDD tactical patterns
 - RESTful endpoints
-
-## Key Commands
-- `./gradlew integrationTest` - Run integration tests
-- `./gradlew build` - Full build
-- `./gradlew bootRun` - Run application
-
-## Project Structure
-- `application/` - Spring Boot app (Java 24)
-- Integration tests in `src/integrationTest/`
-
-## Deployment
-- Pulumi + Azure: `cd application/deployment && pulumi up`

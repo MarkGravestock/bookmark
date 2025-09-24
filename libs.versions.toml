@@ -11,6 +11,7 @@ jmolecules-integrations = "0.28.0"
 archunit = "1.3.0"
 jqassistant-gradle = "3.0.1"
 lombok = "1.18.38"
+reflections = "0.10.2"
 
 [libraries]
 spring-boot-starter-web = { module = "org.springframework.boot:spring-boot-starter-web" }
@@ -44,10 +45,12 @@ springdoc-openapi-starter-webmvc-ui = { module = "org.springdoc:springdoc-openap
 jmolecules-ddd = { module = "org.jmolecules:jmolecules-ddd", version.ref = "jmolecules" }
 jmolecules-onion-architecture = { module = "org.jmolecules:jmolecules-onion-architecture", version.ref = "jmolecules" }
 jmolecules-archunit = { module = "org.jmolecules.integrations:jmolecules-archunit", version.ref = "jmolecules-integrations" }
+jmolecules-documenter = { module = "org.jmolecules.integrations:jmolecules-documenter", version.ref = "jmolecules-integrations" }
 
 archunit-junit5 = { module = "com.tngtech.archunit:archunit-junit5", version.ref = "archunit" }
 
 lombok = { module = "org.projectlombok:lombok", version.ref = "lombok" }
+reflections = { module = "org.reflections:reflections", version.ref = "reflections" }
 
 
 [plugins]
