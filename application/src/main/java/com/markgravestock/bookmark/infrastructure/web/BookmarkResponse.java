@@ -14,7 +14,7 @@ public record BookmarkResponse(
     public static BookmarkResponse fromDomain(Bookmark bookmark) {
         return new BookmarkResponse(
             bookmark.getId(),
-            bookmark.getUserId().value(),
+            bookmark.getUserId().getValue(),
             bookmark.getTitle().value(),
             bookmark.getUrl().value(),
             bookmark.getDescription(),

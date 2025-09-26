@@ -25,7 +25,7 @@ public class BookmarkRepositoryAdapter implements BookmarkRepository {
 
     @Override
     public List<Bookmark> findByUserId(UserId userId) {
-        List<BookmarkEntity> entities = jpaRepository.findByUserId(userId.value());
+        List<BookmarkEntity> entities = jpaRepository.findByUserId(userId.getValue());
         return entities.stream()
                 .map(BookmarkEntity::toDomain)
                 .toList();
@@ -39,6 +39,6 @@ public class BookmarkRepositoryAdapter implements BookmarkRepository {
 
     @Override
     public boolean existsByUserIdAndUrl(UserId userId, BookmarkUrl url) {
-        return jpaRepository.existsByUserIdAndUrl(userId.value(), url.value());
+        return jpaRepository.existsByUserIdAndUrl(userId.getValue(), url.value());
     }
 }

@@ -12,91 +12,95 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 
 import java.net.URI;
 import java.time.Instant;
+import java.util.function.Consumer;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     private static final String BOOKMARK_PROBLEM_BASE_URL = "https://bookmark-api.example.com/problems";
 
-    @ExceptionHandler(BookmarkNotFoundException.class)
-    public ProblemDetail handleBookmarkNotFoundException(BookmarkNotFoundException ex, WebRequest request) {
-        var problemDetail = ProblemDetail.forStatusAndDetail(
-            HttpStatus.NOT_FOUND,
-            ex.getMessage()
-        );
+    private static final Consumer<ProblemDetail> NO_CUSTOMIZATION = problem -> {};
 
-        problemDetail.setType(URI.create(BOOKMARK_PROBLEM_BASE_URL + "/bookmark-not-found"));
-        problemDetail.setTitle("Bookmark Not Found");
+    private ProblemDetail createProblemDetail(HttpStatus status, String detail, String problemType,
+                                             String title, WebRequest request, Consumer<ProblemDetail> customizer) {
+        var problemDetail = ProblemDetail.forStatusAndDetail(status, detail);
+        problemDetail.setType(URI.create(BOOKMARK_PROBLEM_BASE_URL + "/" + problemType));
+        problemDetail.setTitle(title);
         problemDetail.setProperty("timestamp", Instant.now());
-        problemDetail.setProperty("bookmarkId", ex.getBookmarkId());
         problemDetail.setInstance(URI.create(request.getDescription(false).replace("uri=", "")));
 
+        customizer.accept(problemDetail);
+
         return problemDetail;
+    }
+
+    private ProblemDetail createProblemDetail(HttpStatus status, Exception ex, String problemType,
+                                             String title, WebRequest request, Consumer<ProblemDetail> customizer) {
+        return createProblemDetail(status, ex.getMessage(), problemType, title, request, customizer);
+    }
+
+    @ExceptionHandler(BookmarkNotFoundException.class)
+    public ProblemDetail handleBookmarkNotFoundException(BookmarkNotFoundException ex, WebRequest request) {
+        return createProblemDetail(
+            HttpStatus.NOT_FOUND,
+            ex,
+            "bookmark-not-found",
+            "Bookmark Not Found",
+            request,
+            problem -> problem.setProperty("bookmarkId", ex.getBookmarkId())
+        );
     }
 
     @ExceptionHandler(DuplicateBookmarkException.class)
     public ProblemDetail handleDuplicateBookmarkException(DuplicateBookmarkException ex, WebRequest request) {
-        var problemDetail = ProblemDetail.forStatusAndDetail(
+        return createProblemDetail(
             HttpStatus.CONFLICT,
-            ex.getMessage()
+            ex,
+            "duplicate-bookmark",
+            "Duplicate Bookmark",
+            request,
+            problem -> {
+                problem.setProperty("url", ex.getUrl());
+                problem.setProperty("userId", ex.getUserId());
+            }
         );
-
-        problemDetail.setType(URI.create(BOOKMARK_PROBLEM_BASE_URL + "/duplicate-bookmark"));
-        problemDetail.setTitle("Duplicate Bookmark");
-        problemDetail.setProperty("timestamp", Instant.now());
-        problemDetail.setProperty("url", ex.getUrl());
-        problemDetail.setProperty("userId", ex.getUserId());
-        problemDetail.setInstance(URI.create(request.getDescription(false).replace("uri=", "")));
-
-        return problemDetail;
     }
 
     @ExceptionHandler(InvalidBookmarkDataException.class)
     public ProblemDetail handleInvalidBookmarkDataException(InvalidBookmarkDataException ex, WebRequest request) {
-        var problemDetail = ProblemDetail.forStatusAndDetail(
+        return createProblemDetail(
             HttpStatus.BAD_REQUEST,
-            ex.getMessage()
+            ex,
+            "invalid-bookmark-data",
+            "Invalid Bookmark Data",
+            request,
+            problem -> problem.setProperty("fieldName", ex.getFieldName())
         );
-
-        problemDetail.setType(URI.create(BOOKMARK_PROBLEM_BASE_URL + "/invalid-bookmark-data"));
-        problemDetail.setTitle("Invalid Bookmark Data");
-        problemDetail.setProperty("timestamp", Instant.now());
-        problemDetail.setProperty("fieldName", ex.getFieldName());
-        problemDetail.setInstance(URI.create(request.getDescription(false).replace("uri=", "")));
-
-        return problemDetail;
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
     public ProblemDetail handleIllegalArgumentException(IllegalArgumentException ex, WebRequest request) {
-        var problemDetail = ProblemDetail.forStatusAndDetail(
+        return createProblemDetail(
             HttpStatus.BAD_REQUEST,
-            ex.getMessage()
+            ex,
+            "validation-error",
+            "Validation Error",
+            request,
+            NO_CUSTOMIZATION
         );
-
-        problemDetail.setType(URI.create(BOOKMARK_PROBLEM_BASE_URL + "/validation-error"));
-        problemDetail.setTitle("Validation Error");
-        problemDetail.setProperty("timestamp", Instant.now());
-        problemDetail.setInstance(URI.create(request.getDescription(false).replace("uri=", "")));
-
-        return problemDetail;
     }
 
     @ExceptionHandler(RuntimeException.class)
     public ProblemDetail handleRuntimeException(RuntimeException ex, WebRequest request) {
-        var problemDetail = ProblemDetail.forStatusAndDetail(
-            HttpStatus.INTERNAL_SERVER_ERROR,
-            "An unexpected error occurred"
-        );
-
-        problemDetail.setType(URI.create(BOOKMARK_PROBLEM_BASE_URL + "/internal-server-error"));
-        problemDetail.setTitle("Internal Server Error");
-        problemDetail.setProperty("timestamp", Instant.now());
-        problemDetail.setInstance(URI.create(request.getDescription(false).replace("uri=", "")));
-
-        // Don't expose internal error details in production
         logger.error("Internal server error", ex);
 
-        return problemDetail;
+        return createProblemDetail(
+            HttpStatus.INTERNAL_SERVER_ERROR,
+            "An unexpected error occurred",
+            "internal-server-error",
+            "Internal Server Error",
+            request,
+            NO_CUSTOMIZATION
+        );
     }
 }

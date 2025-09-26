@@ -23,3 +23,19 @@ GET http://localhost:8080/users/markg/bookmarks
 ####
 
 GET http://localhost:8080/bookmarks/1
+
+####
+
+GET https://bookmarkapp80fe0c83.blackcoast-b909a1da.uksouth.azurecontainerapps.io/users/markg/bookmarks
+
+####
+
+POST http://bookmarkapp80fe0c83.blackcoast-b909a1da.uksouth.azurecontainerapps.io/bookmarks
+Content-Type: application/json
+
+{
+  "userId": "markg",
+  "title": "Nexus2",
+  "url": "https://4nexus4.com",
+  "description": "The way to search that does no evil"
+}

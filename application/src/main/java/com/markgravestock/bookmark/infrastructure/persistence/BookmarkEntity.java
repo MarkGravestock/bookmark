@@ -43,7 +43,7 @@ public class BookmarkEntity {
 
     public static BookmarkEntity fromDomain(Bookmark bookmark) {
         BookmarkEntity entity = new BookmarkEntity(
-            bookmark.getUserId().value(),
+            bookmark.getUserId().getValue(),
             bookmark.getTitle().value(),
             bookmark.getUrl().value(),
             bookmark.getDescription()

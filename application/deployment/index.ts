@@ -33,12 +33,6 @@ const workspaceSharedKeys = operationalinsights.getSharedKeysOutput({
   workspaceName: workspace.name,
 });
 
-// Database will be created separately via Azure CLI
-const sqlServerName = "bookmark-sql-server";
-const databaseName = "bookmark-sql-server";
-const sqlAdminLogin = process.env.SQL_ADMIN_LOGIN || "sqladmin";
-const sqlAdminPassword = process.env.SQL_ADMIN_PASSWORD;
-
 const managedEnv = new app.ManagedEnvironment("bookmarkenv", {
   resourceGroupName: resourceGroupName,
   appLogsConfiguration: {
@@ -74,6 +68,16 @@ const pushImage = new command.local.Command("push-image", {
   create: pulumi.interpolate`az acr login --name ${registry.name} && docker tag ${customImage}:${localTag} ${registry.loginServer}/${customImage}:${tag} && docker push ${registry.loginServer}/${customImage}:${tag}`,
 });
 
+// Database will be created separately via Azure CLI
+const sqlServerName = "bookmark-sql-server";
+const databaseName = "bookmark-sql-server";
+const sqlAdminLogin = process.env.SQL_ADMIN_LOGIN || "sqladmin";
+const sqlAdminPassword = process.env.SQL_ADMIN_PASSWORD;
+
+if (!sqlAdminPassword) {
+  throw new Error("SQL_ADMIN_PASSWORD environment variable is required");
+}
+
 const containerApp = new app.ContainerApp("bookmarkapp", {
   resourceGroupName: resourceGroupName,
   managedEnvironmentId: managedEnv.id,
@@ -82,15 +86,14 @@ const containerApp = new app.ContainerApp("bookmarkapp", {
       external: true,
       targetPort: 8080,
     },
-
     registries: [{
       server: registry.loginServer,
       username: adminUsername,
-      passwordSecretRef: "pwd",
+      passwordSecretRef: "registry-password",
     }],
     secrets: [
       {
-        name: "pwd",
+        name: "registry-password",
         value: adminPassword,
       },
       {
@@ -109,7 +112,8 @@ const containerApp = new app.ContainerApp("bookmarkapp", {
         {name: "SPRING_DATASOURCE_URL", value: `jdbc:sqlserver://${sqlServerName}.database.windows.net:1433;database=${databaseName};encrypt=true;trustServerCertificate=false;hostNameInCertificate=*.database.windows.net;loginTimeout=30;`},
         {name: "SPRING_DATASOURCE_USERNAME", value: sqlAdminLogin},
         {name: "SPRING_DATASOURCE_PASSWORD", secretRef: "sql-password"},
-        {name: "SPRING_DATASOURCE_DRIVER_CLASS_NAME", value: "com.microsoft.sqlserver.jdbc.SQLServerDriver"},
+        {name: "SPRING_DATASOURCE_DRIVER_CLASS_NAME", value: "com.mi" +
+              "crosoft.sqlserver.jdbc.SQLServerDriver"},
       ],
       resources: {
         cpu: 0.5,

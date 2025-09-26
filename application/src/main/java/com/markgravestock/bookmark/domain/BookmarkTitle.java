@@ -10,4 +10,8 @@ public record BookmarkTitle(String value) {
             throw new InvalidBookmarkDataException("title", "cannot be null or empty");
         }
     }
+
+  public static BookmarkTitle of(String title) {
+    return new BookmarkTitle(title);
+  }
 }

@@ -18,16 +18,16 @@ public class BookmarkApplicationService {
     private final BookmarkRepository bookmarkRepository;
 
     public Bookmark createBookmark(CreateBookmarkCommand command) {
-        var userId = command.getUserIdAsValueObject();
-        var url = command.getUrlAsValueObject();
+        var userId = command.userId();
+        var url = command.url();
 
         if (bookmarkRepository.existsByUserIdAndUrl(userId, url)) {
-            throw new DuplicateBookmarkException(url.value(), userId.value());
+            throw new DuplicateBookmarkException(url.value(), userId.getValue());
         }
 
         Bookmark bookmark = Bookmark.create(
             userId,
-            command.getTitleAsValueObject(),
+            command.title(),
             url,
             command.description()
         );

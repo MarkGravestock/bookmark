@@ -24,4 +24,8 @@ public record BookmarkUrl(String value) {
             return false;
         }
     }
+
+  public static BookmarkUrl of(String url) {
+    return new BookmarkUrl(url);
+  }
 }

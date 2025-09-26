@@ -4,6 +4,9 @@ import com.markgravestock.bookmark.application.BookmarkApplicationService;
 import com.markgravestock.bookmark.application.CreateBookmarkCommand;
 import com.markgravestock.bookmark.application.GetBookmarksQuery;
 import com.markgravestock.bookmark.domain.Bookmark;
+import com.markgravestock.bookmark.domain.BookmarkTitle;
+import com.markgravestock.bookmark.domain.BookmarkUrl;
+import com.markgravestock.bookmark.domain.UserId;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -50,9 +53,9 @@ public class BookmarkController {
             .log("Creating bookmark");
 
         CreateBookmarkCommand command = new CreateBookmarkCommand(
-            request.userId(),
-            request.title(),
-            request.url(),
+            UserId.of(request.userId()),
+            BookmarkTitle.of(request.title()),
+            BookmarkUrl.of(request.url()),
             request.description()
         );
 
@@ -61,7 +64,7 @@ public class BookmarkController {
         log.atInfo()
             .addKeyValue("operation", "bookmark_created")
             .addKeyValue("bookmarkId", saved.getId())
-            .addKeyValue("userId", saved.getUserId().value())
+            .addKeyValue("userId", saved.getUserId().getValue())
             .addKeyValue("url", saved.getUrl().value())
             .log("Bookmark created successfully");
 
