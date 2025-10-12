@@ -11,7 +11,8 @@
       "Bash(mvn compile:*)",
       "Bash(.gradlew.bat compileJava)",
       "Bash(gradle:*)",
-      "Bash(curl:*)"
+      "Bash(curl:*)",
+      "Bash(java:*)"
     ],
     "deny": [],
     "ask": []

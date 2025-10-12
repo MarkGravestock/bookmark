@@ -11,7 +11,7 @@ jmolecules-integrations = "0.28.0"
 archunit = "1.3.0"
 jqassistant-gradle = "3.0.1"
 lombok = "1.18.38"
-reflections = "0.10.2"
+spring-modulith = "1.4.2"
 
 [libraries]
 spring-boot-starter-web = { module = "org.springframework.boot:spring-boot-starter-web" }
@@ -49,8 +49,14 @@ jmolecules-documenter = { module = "org.jmolecules.integrations:jmolecules-docum
 
 archunit-junit5 = { module = "com.tngtech.archunit:archunit-junit5", version.ref = "archunit" }
 
+spring-modulith-bom = { module = "org.springframework.modulith:spring-modulith-bom", version.ref = "spring-modulith" }
+spring-modulith-starter-core = { module = "org.springframework.modulith:spring-modulith-starter-core" }
+spring-modulith-docs = { module = "org.springframework.modulith:spring-modulith-docs" }
+spring-modulith-starter-test = { module = "org.springframework.modulith:spring-modulith-starter-test" }
+spring-modulith-events-api = { module = "org.springframework.modulith:spring-modulith-events-api" }
+spring-modulith-observability = { module = "org.springframework.modulith:spring-modulith-observability" }
+
 lombok = { module = "org.projectlombok:lombok", version.ref = "lombok" }
-reflections = { module = "org.reflections:reflections", version.ref = "reflections" }
 
 
 [plugins]

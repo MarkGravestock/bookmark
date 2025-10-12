@@ -13,7 +13,7 @@ description = "bookmark"
 
 java {
     toolchain {
-        languageVersion = JavaLanguageVersion.of(24)
+        languageVersion = JavaLanguageVersion.of(21)
     }
 }
 
@@ -26,6 +26,7 @@ dependencyManagement {
         mavenBom(libs.opentelemetry.bom.get().toString())
         mavenBom(libs.spring.cloud.bom.get().toString())
         mavenBom(libs.testcontainers.bom.get().toString())
+        mavenBom(libs.spring.modulith.bom.get().toString())
     }
 }
 
@@ -44,6 +45,9 @@ dependencies {
     implementation(libs.spring.cloud.starter.bootstrap)
     implementation(libs.jmolecules.ddd)
     implementation(libs.jmolecules.onion.architecture)
+    implementation(libs.spring.modulith.starter.core)
+    implementation(libs.spring.modulith.events.api)
+    implementation(libs.spring.modulith.observability)
     runtimeOnly(libs.mssql.jdbc)
 
     compileOnly(libs.lombok)
@@ -57,7 +61,8 @@ dependencies {
     testImplementation(libs.testcontainers.mssqlserver)
     testImplementation(libs.archunit.junit5)
     testImplementation(libs.jmolecules.archunit)
-    testImplementation(libs.reflections)
+    testImplementation(libs.spring.modulith.starter.test)
+    testImplementation(libs.spring.modulith.docs)
 
     testRuntimeOnly(libs.junit.platform.launcher)
 }
@@ -93,37 +98,42 @@ tasks.named("check") {
     dependsOn(testing.suites.named("integrationTest"))
 }
 
-// Create architecture documentation task - dynamically generated from jMolecules annotations
-tasks.register<JavaExec>("generateArchitectureDocs") {
+// Generate architecture documentation using Spring Modulith
+tasks.register<Test>("generateArchitectureDocs") {
     group = "documentation"
-    description = "Generate architecture documentation from jMolecules annotations"
+    description = "Generate architecture documentation using Spring Modulith"
 
-    dependsOn("compileTestJava")
+    useJUnitPlatform()
+    testClassesDirs = sourceSets.test.get().output.classesDirs
     classpath = sourceSets.test.get().runtimeClasspath
-    mainClass.set("com.markgravestock.bookmark.DiagramGenerator")
+
+    // Run in headless mode to avoid X11/AWT issues in WSL
+    jvmArgs = listOf("-Djava.awt.headless=true")
+
+    filter {
+        includeTestsMatching("com.markgravestock.bookmark.ModulithDocumentationTest.generateModulithDocumentation")
+    }
 
     doFirst {
-        val outputDir = file("build/architecture-docs")
-        outputDir.mkdirs()
-        args = listOf(outputDir.absolutePath)
-        println("Generating architecture diagrams from jMolecules annotations...")
-        println("Output directory: ${outputDir.absolutePath}")
+        println("Generating architecture documentation with Spring Modulith...")
+        println("Output directory: build/spring-modulith-docs")
     }
 
     doLast {
-        val outputDir = file("build/architecture-docs")
-        println("Architecture diagrams generated in $outputDir")
+        val outputDir = file("build/spring-modulith-docs")
+        println("\nArchitecture documentation generated in $outputDir")
 
         // List generated files
-        outputDir.listFiles()?.forEach { file ->
-            if (file.extension == "puml") {
-                println("- ${file.name}")
-            }
-        }
+        if (outputDir.exists()) {
+            outputDir.walkTopDown()
+                .filter { it.isFile && (it.extension == "puml" || it.extension == "adoc") }
+                .forEach { file ->
+                    println("- ${file.relativeTo(outputDir)}")
+                }
 
-        println("")
-        println("To generate PNG diagrams:")
-        println("1. Install PlantUML: https://plantuml.com/download")
-        println("2. Run: java -jar plantuml.jar $outputDir/*.puml")
+            println("\nTo generate PNG diagrams:")
+            println("1. Install PlantUML: https://plantuml.com/download")
+            println("2. Run: java -jar plantuml.jar $outputDir/**/*.puml")
+        }
     }
 }

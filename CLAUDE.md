@@ -11,12 +11,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-- **Language**: Java 24
+- **Language**: Java 21
 - **Build Tool**: Gradle with Kotlin DSL
 - **Framework**: Spring Boot 3.5.5
 - **Database**: SQL Server (with Flyway migrations)
 - **Architecture**: Hexagonal (Onion) with DDD tactical patterns
-- **Documentation**: jMolecules annotations for architecture diagrams
+- **Module Management**: Spring Modulith 1.4.2
+- **Documentation**: jMolecules + Spring Modulith for architecture diagrams
 
 ## Core Development Rules (in priority order)
 
@@ -41,7 +42,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Keep cyclomatic complexity low
 - Make intent clear in code
 - No commented out code
-- Comments only to explain "why", not "what"
+- Inline code comments only to explain "why", not "what". Prefer to refactor to improve naming of method, variables.
 
 ### 3. Dependencies & Cleanup
 - Always use Gradle version catalog (libs.versions.toml)
@@ -59,6 +60,17 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **jMolecules**: Use annotations (`@Entity`, `@ValueObject`, etc.) for architecture documentation
 - **RESTful endpoints**: Follow REST conventions and RFC 7807 for error responses
 
+**Spring Modulith Features:**
+- **Module Verification**: Automatically verifies module boundaries and dependencies
+- **Application Events**: Use Spring's `ApplicationEventPublisher` for domain events
+  - Modulith tracks event publications for reliability
+  - Events can be externalized to message brokers
+  - `@Externalized` annotation for event routing
+- **Documentation**: Automatic generation of component diagrams and module canvases
+- **Observability**: Built-in metrics and tracing for module interactions
+
 **Architecture Verification:**
-- Run architecture tests: `./gradlew test` (includes ArchitectureTest)
+- Run architecture tests: `./gradlew test` (includes ArchitectureTest and module verification)
 - Generate diagrams: `./gradlew generateArchitectureDocs`
+  - Output: `build/spring-modulith-docs/`
+  - Includes: Component diagrams (C4), module canvases, aggregate docs
