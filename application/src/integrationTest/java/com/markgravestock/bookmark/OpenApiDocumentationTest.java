@@ -19,6 +19,9 @@ import static org.apache.http.HttpStatus.*;
 @Testcontainers
 public class OpenApiDocumentationTest {
 
+    private static final String API_DOCS_ENDPOINT = "/v3/api-docs";
+    private static final String SWAGGER_UI_ENDPOINT = "/swagger-ui/index.html";
+
     @Container
     @ServiceConnection
     static MSSQLServerContainer<?> mssqlContainer = new MSSQLServerContainer<>("mcr.microsoft.com/mssql/server:2022-latest")
@@ -36,7 +39,7 @@ public class OpenApiDocumentationTest {
     void shouldProvideOpenApiSpecification() {
         given()
             .when()
-            .get("/v3/api-docs")
+            .get(API_DOCS_ENDPOINT)
             .then()
             .statusCode(SC_OK)
             .contentType(ContentType.JSON)
@@ -49,7 +52,7 @@ public class OpenApiDocumentationTest {
     void shouldProvideSwaggerUiInterface() {
         given()
             .when()
-            .get("/swagger-ui/index.html")
+            .get(SWAGGER_UI_ENDPOINT)
             .then()
             .statusCode(SC_OK)
             .contentType(ContentType.HTML);
@@ -59,7 +62,7 @@ public class OpenApiDocumentationTest {
     void shouldDocumentRequestSchemas() {
         given()
             .when()
-            .get("/v3/api-docs")
+            .get(API_DOCS_ENDPOINT)
             .then()
             .statusCode(SC_OK)
             .body("components.schemas.CreateBookmarkRequest", notNullValue())
@@ -73,7 +76,7 @@ public class OpenApiDocumentationTest {
     void shouldDocumentResponseSchemas() {
         given()
             .when()
-            .get("/v3/api-docs")
+            .get(API_DOCS_ENDPOINT)
             .then()
             .statusCode(SC_OK)
             .body("components.schemas.BookmarkResponse", notNullValue())
@@ -88,7 +91,7 @@ public class OpenApiDocumentationTest {
     void shouldProvideApiMetadata() {
         given()
             .when()
-            .get("/v3/api-docs")
+            .get(API_DOCS_ENDPOINT)
             .then()
             .statusCode(SC_OK)
             .body("info.title", notNullValue())

@@ -19,6 +19,12 @@ import static org.hamcrest.Matchers.*;
 @Testcontainers
 class Rfc7807ErrorResponsesTest {
 
+    private static final String BOOKMARKS_ENDPOINT = "/bookmarks";
+    private static final String PROBLEM_TYPE_BASE = "https://bookmark-api.example.com/problems/";
+    private static final String BOOKMARK_NOT_FOUND_TYPE = PROBLEM_TYPE_BASE + "bookmark-not-found";
+    private static final String INVALID_BOOKMARK_DATA_TYPE = PROBLEM_TYPE_BASE + "invalid-bookmark-data";
+    private static final String DUPLICATE_BOOKMARK_TYPE = PROBLEM_TYPE_BASE + "duplicate-bookmark";
+
     @Container
     @ServiceConnection
     static MSSQLServerContainer<?> mssqlContainer = new MSSQLServerContainer<>("mcr.microsoft.com/mssql/server:2022-latest")
@@ -36,11 +42,11 @@ class Rfc7807ErrorResponsesTest {
     void should_return_rfc7807_problem_detail_for_bookmark_not_found() {
         given()
             .when()
-            .get("/bookmarks/999")
+            .get(BOOKMARKS_ENDPOINT + "/999")
             .then()
             .statusCode(SC_NOT_FOUND)
             .contentType(ContentType.JSON)
-            .body("type", equalTo("https://bookmark-api.example.com/problems/bookmark-not-found"))
+            .body("type", equalTo(BOOKMARK_NOT_FOUND_TYPE))
             .body("title", equalTo("Bookmark Not Found"))
             .body("status", equalTo(SC_NOT_FOUND))
             .body("detail", containsString("Bookmark with ID 999 not found"))
@@ -61,11 +67,11 @@ class Rfc7807ErrorResponsesTest {
                 }
                 """)
             .when()
-            .post("/bookmarks")
+            .post(BOOKMARKS_ENDPOINT)
             .then()
             .statusCode(SC_BAD_REQUEST)
             .contentType(ContentType.JSON)
-            .body("type", equalTo("https://bookmark-api.example.com/problems/invalid-bookmark-data"))
+            .body("type", equalTo(INVALID_BOOKMARK_DATA_TYPE))
             .body("title", equalTo("Invalid Bookmark Data"))
             .body("status", equalTo(SC_BAD_REQUEST))
             .body("detail", containsString("Invalid title"))
@@ -86,11 +92,11 @@ class Rfc7807ErrorResponsesTest {
                 }
                 """)
             .when()
-            .post("/bookmarks")
+            .post(BOOKMARKS_ENDPOINT)
             .then()
             .statusCode(SC_BAD_REQUEST)
             .contentType(ContentType.JSON)
-            .body("type", equalTo("https://bookmark-api.example.com/problems/invalid-bookmark-data"))
+            .body("type", equalTo(INVALID_BOOKMARK_DATA_TYPE))
             .body("title", equalTo("Invalid Bookmark Data"))
             .body("status", equalTo(SC_BAD_REQUEST))
             .body("detail", containsString("Invalid url"))
@@ -111,7 +117,7 @@ class Rfc7807ErrorResponsesTest {
                 }
                 """)
             .when()
-            .post("/bookmarks")
+            .post(BOOKMARKS_ENDPOINT)
             .then()
             .statusCode(SC_CREATED);
 
@@ -125,11 +131,11 @@ class Rfc7807ErrorResponsesTest {
                 }
                 """)
             .when()
-            .post("/bookmarks")
+            .post(BOOKMARKS_ENDPOINT)
             .then()
             .statusCode(SC_CONFLICT)
             .contentType(ContentType.JSON)
-            .body("type", equalTo("https://bookmark-api.example.com/problems/duplicate-bookmark"))
+            .body("type", equalTo(DUPLICATE_BOOKMARK_TYPE))
             .body("title", equalTo("Duplicate Bookmark"))
             .body("status", equalTo(SC_CONFLICT))
             .body("detail", containsString("already exists"))

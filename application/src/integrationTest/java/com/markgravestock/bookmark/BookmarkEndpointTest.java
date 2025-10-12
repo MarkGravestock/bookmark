@@ -14,12 +14,16 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 import static io.restassured.RestAssured.given;
+import static org.apache.http.HttpHeaders.LOCATION;
 import static org.hamcrest.Matchers.*;
 import static org.apache.http.HttpStatus.*;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Testcontainers
 public class BookmarkEndpointTest {
+
+    private static final String BOOKMARKS_ENDPOINT = "/bookmarks";
+    private static final String USER_BOOKMARKS_ENDPOINT = "/users/%s/bookmarks";
 
     @Container
     @ServiceConnection
@@ -48,7 +52,7 @@ public class BookmarkEndpointTest {
 
             postBookmark(validBookmarkRequest)
                 .statusCode(SC_CREATED)
-                .header("Location", matchesPattern(".*bookmarks/\\d+"))
+                .header(LOCATION, matchesPattern(".*bookmarks/\\d+"))
                 .body(emptyOrNullString());
         }
     }
@@ -85,7 +89,7 @@ public class BookmarkEndpointTest {
 
         @Test
         void
-        shouldRejectBookmarkWithMissingUserId() {
+         shouldRejectBookmarkWithMissingUserId() {
             String requestWithoutUserId = """
                 {
                     "title": "Test Title",
@@ -137,7 +141,7 @@ public class BookmarkEndpointTest {
 
             given()
                 .when()
-                .get("/users/" + userId + "/bookmarks")
+                .get(USER_BOOKMARKS_ENDPOINT.formatted(userId))
                 .then()
                 .statusCode(SC_OK)
                 .contentType(ContentType.JSON)
@@ -156,7 +160,7 @@ public class BookmarkEndpointTest {
 
             given()
                 .when()
-                .get("/users/" + userId + "/bookmarks")
+                .get(USER_BOOKMARKS_ENDPOINT.formatted(userId))
                 .then()
                 .statusCode(SC_OK)
                 .contentType(ContentType.JSON)
@@ -169,7 +173,7 @@ public class BookmarkEndpointTest {
                 .contentType(ContentType.JSON)
                 .body(bookmarkJson)
                 .when()
-                .post("/bookmarks")
+                .post(BOOKMARKS_ENDPOINT)
                 .then();
     }
 
