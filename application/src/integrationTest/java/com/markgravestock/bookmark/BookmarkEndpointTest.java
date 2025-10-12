@@ -84,7 +84,8 @@ public class BookmarkEndpointTest {
         }
 
         @Test
-        void shouldRejectBookmarkWithMissingUserId() {
+        void
+        shouldRejectBookmarkWithMissingUserId() {
             String requestWithoutUserId = """
                 {
                     "title": "Test Title",

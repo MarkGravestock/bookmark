@@ -12,6 +12,7 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 import static io.restassured.RestAssured.given;
+import static org.apache.http.HttpStatus.*;
 import static org.hamcrest.Matchers.*;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -37,11 +38,11 @@ class Rfc7807ErrorResponsesTest {
             .when()
             .get("/bookmarks/999")
             .then()
-            .statusCode(404)
+            .statusCode(SC_NOT_FOUND)
             .contentType(ContentType.JSON)
             .body("type", equalTo("https://bookmark-api.example.com/problems/bookmark-not-found"))
             .body("title", equalTo("Bookmark Not Found"))
-            .body("status", equalTo(404))
+            .body("status", equalTo(SC_NOT_FOUND))
             .body("detail", containsString("Bookmark with ID 999 not found"))
             .body("instance", notNullValue())
             .body("timestamp", notNullValue())
@@ -62,11 +63,11 @@ class Rfc7807ErrorResponsesTest {
             .when()
             .post("/bookmarks")
             .then()
-            .statusCode(400)
+            .statusCode(SC_BAD_REQUEST)
             .contentType(ContentType.JSON)
             .body("type", equalTo("https://bookmark-api.example.com/problems/invalid-bookmark-data"))
             .body("title", equalTo("Invalid Bookmark Data"))
-            .body("status", equalTo(400))
+            .body("status", equalTo(SC_BAD_REQUEST))
             .body("detail", containsString("Invalid title"))
             .body("instance", notNullValue())
             .body("timestamp", notNullValue())
@@ -87,11 +88,11 @@ class Rfc7807ErrorResponsesTest {
             .when()
             .post("/bookmarks")
             .then()
-            .statusCode(400)
+            .statusCode(SC_BAD_REQUEST)
             .contentType(ContentType.JSON)
             .body("type", equalTo("https://bookmark-api.example.com/problems/invalid-bookmark-data"))
             .body("title", equalTo("Invalid Bookmark Data"))
-            .body("status", equalTo(400))
+            .body("status", equalTo(SC_BAD_REQUEST))
             .body("detail", containsString("Invalid url"))
             .body("instance", notNullValue())
             .body("timestamp", notNullValue())
@@ -100,7 +101,6 @@ class Rfc7807ErrorResponsesTest {
 
     @Test
     void should_return_rfc7807_problem_detail_for_duplicate_bookmark() {
-        // First, create a bookmark
         given()
             .contentType(ContentType.JSON)
             .body("""
@@ -113,9 +113,8 @@ class Rfc7807ErrorResponsesTest {
             .when()
             .post("/bookmarks")
             .then()
-            .statusCode(201);
+            .statusCode(SC_CREATED);
 
-        // Try to create the same bookmark again
         given()
             .contentType(ContentType.JSON)
             .body("""
@@ -128,11 +127,11 @@ class Rfc7807ErrorResponsesTest {
             .when()
             .post("/bookmarks")
             .then()
-            .statusCode(409)
+            .statusCode(SC_CONFLICT)
             .contentType(ContentType.JSON)
             .body("type", equalTo("https://bookmark-api.example.com/problems/duplicate-bookmark"))
             .body("title", equalTo("Duplicate Bookmark"))
-            .body("status", equalTo(409))
+            .body("status", equalTo(SC_CONFLICT))
             .body("detail", containsString("already exists"))
             .body("instance", notNullValue())
             .body("timestamp", notNullValue())

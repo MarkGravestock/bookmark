@@ -52,7 +52,7 @@ public class OpenApiDocumentationTest {
             .get("/swagger-ui/index.html")
             .then()
             .statusCode(SC_OK)
-            .contentType("text/html");
+            .contentType(ContentType.HTML);
     }
 
     @Test
