@@ -54,4 +54,45 @@ public class OpenApiDocumentationTest {
             .statusCode(SC_OK)
             .contentType("text/html");
     }
+
+    @Test
+    void shouldDocumentRequestSchemas() {
+        given()
+            .when()
+            .get("/v3/api-docs")
+            .then()
+            .statusCode(SC_OK)
+            .body("components.schemas.CreateBookmarkRequest", notNullValue())
+            .body("components.schemas.CreateBookmarkRequest.properties.userId.description", notNullValue())
+            .body("components.schemas.CreateBookmarkRequest.properties.title.description", notNullValue())
+            .body("components.schemas.CreateBookmarkRequest.properties.url.description", notNullValue())
+            .body("components.schemas.CreateBookmarkRequest.properties.description.description", notNullValue());
+    }
+
+    @Test
+    void shouldDocumentResponseSchemas() {
+        given()
+            .when()
+            .get("/v3/api-docs")
+            .then()
+            .statusCode(SC_OK)
+            .body("components.schemas.BookmarkResponse", notNullValue())
+            .body("components.schemas.BookmarkResponse.properties.id.description", notNullValue())
+            .body("components.schemas.BookmarkResponse.properties.userId.description", notNullValue())
+            .body("components.schemas.BookmarkResponse.properties.title.description", notNullValue())
+            .body("components.schemas.BookmarkResponse.properties.url.description", notNullValue())
+            .body("components.schemas.BookmarkResponse.properties.createdAt.description", notNullValue());
+    }
+
+    @Test
+    void shouldProvideApiMetadata() {
+        given()
+            .when()
+            .get("/v3/api-docs")
+            .then()
+            .statusCode(SC_OK)
+            .body("info.title", notNullValue())
+            .body("info.version", notNullValue())
+            .body("info.description", notNullValue());
+    }
 }
