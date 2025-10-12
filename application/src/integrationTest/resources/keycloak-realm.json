@@ -20,36 +20,50 @@
       "enabled": true,
       "clientAuthenticatorType": "client-secret",
       "secret": "bookmark-service-secret",
-      "serviceAccountsEnabled": true,
+      "publicClient": false,
+      "serviceAccountsEnabled": false,
       "standardFlowEnabled": false,
       "directAccessGrantsEnabled": true,
-      "authorizationServicesEnabled": false
+      "authorizationServicesEnabled": false,
+      "defaultClientScopes": ["roles"]
     }
   ],
   "users": [
     {
       "username": "test-user-read",
       "enabled": true,
+      "email": "test-user-read@example.com",
+      "emailVerified": true,
+      "firstName": "Read",
+      "lastName": "User",
       "credentials": [
         {
           "type": "password",
-          "value": "password"
+          "value": "password",
+          "temporary": false
         }
       ],
       "realmRoles": ["read_bookmarks"],
-      "clientRoles": {}
+      "clientRoles": {},
+      "requiredActions": []
     },
     {
       "username": "test-user-write",
       "enabled": true,
+      "email": "test-user-write@example.com",
+      "emailVerified": true,
+      "firstName": "Write",
+      "lastName": "User",
       "credentials": [
         {
           "type": "password",
-          "value": "password"
+          "value": "password",
+          "temporary": false
         }
       ],
       "realmRoles": ["read_bookmarks", "write_bookmarks"],
-      "clientRoles": {}
+      "clientRoles": {},
+      "requiredActions": []
     }
   ],
   "clientScopes": [

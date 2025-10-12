@@ -22,8 +22,10 @@ public class SecurityConfiguration {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
             .authorizeHttpRequests(authorize -> authorize
+                .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                 .requestMatchers(HttpMethod.GET, "/users/*/bookmarks").hasRole("read_bookmarks")
                 .requestMatchers(HttpMethod.POST, "/bookmarks").hasRole("write_bookmarks")
+                .requestMatchers(HttpMethod.GET, "/bookmarks/*").hasRole("read_bookmarks")
                 .anyRequest().authenticated()
             )
             .oauth2ResourceServer(oauth2 -> oauth2

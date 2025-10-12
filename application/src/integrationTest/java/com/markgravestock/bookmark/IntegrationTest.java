@@ -1,8 +1,11 @@
 package com.markgravestock.bookmark;
 
 import dasniko.testcontainers.keycloak.KeycloakContainer;
+import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
+import org.junit.jupiter.api.BeforeEach;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -28,6 +31,14 @@ public abstract class IntegrationTest {
     private static final String CLIENT_SECRET = "bookmark-service-secret";
     private static final String TOKEN_ENDPOINT_PATH = "/realms/" + KEYCLOAK_REALM + "/protocol/openid-connect/token";
 
+    @LocalServerPort
+    private int port;
+
+    @BeforeEach
+    void setUpRestAssured() {
+        RestAssured.port = port;
+    }
+
     @Container
     @ServiceConnection
     static MSSQLServerContainer<?> sqlServerContainer = new MSSQLServerContainer<>("mcr.microsoft.com/mssql/server:2022-latest")
@@ -39,8 +50,11 @@ public abstract class IntegrationTest {
 
     @DynamicPropertySource
     static void registerKeycloakProperties(DynamicPropertyRegistry registry) {
+        keycloakContainer.start();
         var issuerUri = keycloakContainer.getAuthServerUrl() + "/realms/" + KEYCLOAK_REALM;
         registry.add("spring.security.oauth2.resourceserver.jwt.issuer-uri", () -> issuerUri);
+        registry.add("spring.security.oauth2.resourceserver.jwt.jwk-set-uri",
+            () -> issuerUri + "/protocol/openid-connect/certs");
     }
 
     /**

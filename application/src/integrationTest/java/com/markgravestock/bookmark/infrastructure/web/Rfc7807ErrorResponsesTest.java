@@ -1,23 +1,14 @@
 package com.markgravestock.bookmark.infrastructure.web;
 
-import io.restassured.RestAssured;
+import com.markgravestock.bookmark.IntegrationTest;
 import io.restassured.http.ContentType;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
-import org.testcontainers.containers.MSSQLServerContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
 
 import static io.restassured.RestAssured.given;
 import static org.apache.http.HttpStatus.*;
 import static org.hamcrest.Matchers.*;
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@Testcontainers
-class Rfc7807ErrorResponsesTest {
+class Rfc7807ErrorResponsesTest extends IntegrationTest {
 
     private static final String BOOKMARKS_ENDPOINT = "/bookmarks";
     private static final String PROBLEM_TYPE_BASE = "https://bookmark-api.example.com/problems/";
@@ -25,22 +16,10 @@ class Rfc7807ErrorResponsesTest {
     private static final String INVALID_BOOKMARK_DATA_TYPE = PROBLEM_TYPE_BASE + "invalid-bookmark-data";
     private static final String DUPLICATE_BOOKMARK_TYPE = PROBLEM_TYPE_BASE + "duplicate-bookmark";
 
-    @Container
-    @ServiceConnection
-    static MSSQLServerContainer<?> mssqlContainer = new MSSQLServerContainer<>("mcr.microsoft.com/mssql/server:2022-latest")
-            .acceptLicense();
-
-    @LocalServerPort
-    private int port;
-
-    @BeforeEach
-    void setUp() {
-        RestAssured.port = port;
-    }
-
     @Test
     void should_return_rfc7807_problem_detail_for_bookmark_not_found() {
         given()
+            .auth().oauth2(getReadToken())
             .when()
             .get(BOOKMARKS_ENDPOINT + "/999")
             .then()
@@ -58,6 +37,7 @@ class Rfc7807ErrorResponsesTest {
     @Test
     void should_return_rfc7807_problem_detail_for_invalid_bookmark_data() {
         given()
+            .auth().oauth2(getWriteToken())
             .contentType(ContentType.JSON)
             .body("""
                 {
@@ -83,6 +63,7 @@ class Rfc7807ErrorResponsesTest {
     @Test
     void should_return_rfc7807_problem_detail_for_invalid_url() {
         given()
+            .auth().oauth2(getWriteToken())
             .contentType(ContentType.JSON)
             .body("""
                 {
@@ -107,7 +88,10 @@ class Rfc7807ErrorResponsesTest {
 
     @Test
     void should_return_rfc7807_problem_detail_for_duplicate_bookmark() {
+        var writeToken = getWriteToken();
+
         given()
+            .auth().oauth2(writeToken)
             .contentType(ContentType.JSON)
             .body("""
                 {
@@ -122,6 +106,7 @@ class Rfc7807ErrorResponsesTest {
             .statusCode(SC_CREATED);
 
         given()
+            .auth().oauth2(writeToken)
             .contentType(ContentType.JSON)
             .body("""
                 {
