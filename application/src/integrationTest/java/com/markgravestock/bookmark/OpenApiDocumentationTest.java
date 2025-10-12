@@ -1,7 +1,11 @@
 package com.markgravestock.bookmark;
 
+import dasniko.testcontainers.keycloak.KeycloakContainer;
 import io.restassured.http.ContentType;
 import org.junit.jupiter.api.Test;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.testcontainers.junit.jupiter.Container;
 
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.notNullValue;
@@ -11,6 +15,20 @@ public class OpenApiDocumentationTest extends IntegrationTest {
 
     private static final String API_DOCS_ENDPOINT = "/v3/api-docs";
     private static final String SWAGGER_UI_ENDPOINT = "/swagger-ui/index.html";
+
+    private static final String KEYCLOAK_REALM = "bookmark";
+
+    @Container
+    static KeycloakContainer keycloakContainer = new KeycloakContainer()
+            .withRealmImportFile("keycloak-realm.json");
+
+    @DynamicPropertySource
+    static void registerKeycloakProperties(DynamicPropertyRegistry registry) {
+        var issuerUri = keycloakContainer.getAuthServerUrl() + "/realms/" + KEYCLOAK_REALM;
+        registry.add("spring.security.oauth2.resourceserver.jwt.issuer-uri", () -> issuerUri);
+        registry.add("spring.security.oauth2.resourceserver.jwt.jwk-set-uri",
+            () -> issuerUri + "/protocol/openid-connect/certs");
+    }
 
     @Test
     void shouldProvideOpenApiSpecification() {
