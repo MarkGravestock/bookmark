@@ -60,14 +60,17 @@ dependencies {
     developmentOnly(libs.spring.boot.docker.compose)
 
     testImplementation(libs.spring.boot.starter.test)
+    testImplementation(libs.spring.boot.testcontainers)
     testImplementation(libs.testcontainers.junit.jupiter)
     testImplementation(libs.testcontainers.mssqlserver)
+    testImplementation(libs.testcontainers.keycloak)
     testImplementation(libs.archunit.junit5)
     testImplementation(libs.jmolecules.archunit)
     testImplementation(libs.spring.modulith.starter.test)
     testImplementation(libs.spring.modulith.docs)
 
     testRuntimeOnly(libs.junit.platform.launcher)
+    testRuntimeOnly(libs.mssql.jdbc)
 }
 
 // Define a dedicated integrationTest suite with its own source set (src/integrationTest/...)

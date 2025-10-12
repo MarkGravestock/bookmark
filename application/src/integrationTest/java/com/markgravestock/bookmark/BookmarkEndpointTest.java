@@ -1,8 +1,13 @@
 package com.markgravestock.bookmark;
 
+import dasniko.testcontainers.keycloak.KeycloakContainer;
+import io.restassured.http.ContentType;
 import io.restassured.response.ValidatableResponse;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.testcontainers.junit.jupiter.Container;
 
 import static io.restassured.RestAssured.given;
 import static org.apache.http.HttpHeaders.LOCATION;
@@ -13,6 +18,49 @@ public class BookmarkEndpointTest extends IntegrationTest {
 
     private static final String BOOKMARKS_ENDPOINT = "/bookmarks";
     private static final String USER_BOOKMARKS_ENDPOINT = "/users/%s/bookmarks";
+
+    private static final String KEYCLOAK_REALM = "bookmark";
+    private static final String CLIENT_ID = "bookmark-service";
+    private static final String CLIENT_SECRET = "bookmark-service-secret";
+    private static final String TOKEN_ENDPOINT_PATH = "/realms/" + KEYCLOAK_REALM + "/protocol/openid-connect/token";
+
+    @Container
+    static KeycloakContainer keycloakContainer = new KeycloakContainer()
+            .withRealmImportFile("keycloak-realm.json");
+
+    @DynamicPropertySource
+    static void registerKeycloakProperties(DynamicPropertyRegistry registry) {
+        var issuerUri = keycloakContainer.getAuthServerUrl() + "/realms/" + KEYCLOAK_REALM;
+        registry.add("spring.security.oauth2.resourceserver.jwt.issuer-uri", () -> issuerUri);
+        registry.add("spring.security.oauth2.resourceserver.jwt.jwk-set-uri",
+            () -> issuerUri + "/protocol/openid-connect/certs");
+    }
+
+    private String getReadToken() {
+        return obtainAccessToken("test-user-read", "password");
+    }
+
+    private String getWriteToken() {
+        return obtainAccessToken("test-user-write", "password");
+    }
+
+    private String obtainAccessToken(String username, String password) {
+        var tokenEndpoint = keycloakContainer.getAuthServerUrl() + TOKEN_ENDPOINT_PATH;
+
+        return given()
+                .contentType(ContentType.URLENC)
+                .formParam("grant_type", "password")
+                .formParam("client_id", CLIENT_ID)
+                .formParam("client_secret", CLIENT_SECRET)
+                .formParam("username", username)
+                .formParam("password", password)
+                .when()
+                .post(tokenEndpoint)
+                .then()
+                .statusCode(200)
+                .extract()
+                .path("access_token");
+    }
 
     @Nested
     class CreatingBookmarks {
@@ -147,7 +195,7 @@ public class BookmarkEndpointTest extends IntegrationTest {
     private ValidatableResponse postBookmark(String bookmarkJson, String token) {
         return given()
                 .auth().oauth2(token)
-                .contentType(io.restassured.http.ContentType.JSON)
+                .contentType(ContentType.JSON)
                 .body(bookmarkJson)
                 .when()
                 .post(BOOKMARKS_ENDPOINT)
