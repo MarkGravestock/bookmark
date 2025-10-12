@@ -1,0 +1,81 @@
+{
+  "realm": "bookmark",
+  "enabled": true,
+  "sslRequired": "external",
+  "roles": {
+    "realm": [
+      {
+        "name": "read_bookmarks",
+        "description": "Permission to read bookmarks"
+      },
+      {
+        "name": "write_bookmarks",
+        "description": "Permission to create, update, and delete bookmarks"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "bookmark-service",
+      "enabled": true,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "bookmark-service-secret",
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "authorizationServicesEnabled": false
+    }
+  ],
+  "users": [
+    {
+      "username": "test-user-read",
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "password"
+        }
+      ],
+      "realmRoles": ["read_bookmarks"],
+      "clientRoles": {}
+    },
+    {
+      "username": "test-user-write",
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "password"
+        }
+      ],
+      "realmRoles": ["read_bookmarks", "write_bookmarks"],
+      "clientRoles": {}
+    }
+  ],
+  "clientScopes": [
+    {
+      "name": "roles",
+      "protocol": "openid-connect",
+      "attributes": {
+        "include.in.token.scope": "true"
+      },
+      "protocolMappers": [
+        {
+          "name": "realm roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "consentRequired": false,
+          "config": {
+            "multivalued": "true",
+            "userinfo.token.claim": "true",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "claim.name": "roles",
+            "jsonType.label": "String"
+          }
+        }
+      ]
+    }
+  ],
+  "defaultDefaultClientScopes": ["roles"]
+}

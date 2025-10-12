@@ -5,6 +5,7 @@ opentelemetry = "2.19.0"
 azure-opentelemetry = "1.3.0"
 spring-cloud = "2025.0.0"
 testcontainers = "1.21.3"
+keycloak-testcontainers = "3.4.0"
 springdoc-openapi = "2.7.0"
 jmolecules = "1.9.0"
 jmolecules-integrations = "0.28.0"
@@ -32,6 +33,9 @@ junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher
 rest-assured = { module = "io.rest-assured:rest-assured", version.ref = "rest-assured" }
 
 spring-boot-starter-data-jpa = { module = "org.springframework.boot:spring-boot-starter-data-jpa" }
+spring-boot-starter-security = { module = "org.springframework.boot:spring-boot-starter-security" }
+spring-boot-starter-oauth2-resource-server = { module = "org.springframework.boot:spring-boot-starter-oauth2-resource-server" }
+spring-security-test = { module = "org.springframework.security:spring-security-test" }
 flyway-core = { module = "org.flywaydb:flyway-core" }
 flyway-sqlserver = { module = "org.flywaydb:flyway-sqlserver" }
 mssql-jdbc = { module = "com.microsoft.sqlserver:mssql-jdbc" }
@@ -39,6 +43,7 @@ spring-boot-testcontainers = { module = "org.springframework.boot:spring-boot-te
 testcontainers-bom = { module = "org.testcontainers:testcontainers-bom", version.ref = "testcontainers" }
 testcontainers-junit-jupiter = { module = "org.testcontainers:junit-jupiter" }
 testcontainers-mssqlserver = { module = "org.testcontainers:mssqlserver" }
+testcontainers-keycloak = { module = "com.github.dasniko:testcontainers-keycloak", version.ref = "keycloak-testcontainers" }
 
 springdoc-openapi-starter-webmvc-ui = { module = "org.springdoc:springdoc-openapi-starter-webmvc-ui", version.ref = "springdoc-openapi" }
 

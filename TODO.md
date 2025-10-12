@@ -1,3 +1,3 @@
+- Remove duplication from tests
 - Separate Flyway and application users (post deployment)
-- add authentication (post deployment)
 - Look at Vavr for functional programming

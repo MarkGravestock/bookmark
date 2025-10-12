@@ -1,0 +1,10 @@
+spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # The issuer-uri will be set dynamically by @DynamicPropertySource in IntegrationTest
+          # This configuration allows the tests to communicate with Keycloak container
+logging:
+  level:
+    org.springframework.security: DEBUG
