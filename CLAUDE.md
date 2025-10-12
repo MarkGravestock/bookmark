@@ -44,6 +44,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - No commented out code
 - Inline code comments only to explain "why", not "what". Prefer to refactor to improve naming of method, variables.
 
+**Constants:**
+- Never use magic numbers or string literals
+- Use library constants when available:
+  - HTTP status codes: `org.apache.http.HttpStatus` constants (`SC_OK`, `SC_CREATED`, etc.)
+  - Content types: `io.restassured.http.ContentType` constants (`JSON`, `HTML`, etc.)
+- For domain-specific values, define local constants with meaningful names
+- Constants should be `private static final` in the class where used, or in a dedicated constants class if shared
+
 ### 3. Dependencies & Cleanup
 - Always use Gradle version catalog (libs.versions.toml)
 - Never add dependencies directly in build.gradle.kts
