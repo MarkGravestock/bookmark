@@ -2,6 +2,7 @@
  * Convention plugin for generating architecture documentation with Spring Modulith.
  *
  * This plugin:
+ * - Applies the Java plugin (required for sourceSets)
  * - Registers a 'generateArchitectureDocs' task of type GenerateArchitectureDocs
  * - Configures sensible defaults that can be overridden
  *
@@ -19,11 +20,15 @@
  * ```
  */
 
+plugins {
+    java
+}
+
 tasks.register<GenerateArchitectureDocs>("generateArchitectureDocs") {
     // Use test source set by default
     useJUnitPlatform()
-    testClassesDirs = sourceSets.test.get().output.classesDirs
-    classpath = sourceSets.test.get().runtimeClasspath
+    testClassesDirs = sourceSets["test"].output.classesDirs
+    classpath = sourceSets["test"].runtimeClasspath
 
     // Set default test pattern - projects should override this
     testClassPattern.convention("*.ModulithDocumentationTest.generateModulithDocumentation")
