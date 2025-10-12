@@ -5,6 +5,7 @@ plugins {
     alias(libs.plugins.spring.boot)
     alias(libs.plugins.spring.dependency.management)
     alias(libs.plugins.versions)
+    id("architecture-documentation")
 }
 
 group = "com.markgravestock"
@@ -102,42 +103,7 @@ tasks.named("check") {
     dependsOn(testing.suites.named("integrationTest"))
 }
 
-// Generate architecture documentation using Spring Modulith
-tasks.register<Test>("generateArchitectureDocs") {
-    group = "documentation"
-    description = "Generate architecture documentation using Spring Modulith"
-
-    useJUnitPlatform()
-    testClassesDirs = sourceSets.test.get().output.classesDirs
-    classpath = sourceSets.test.get().runtimeClasspath
-
-    // Run in headless mode to avoid X11/AWT issues in WSL
-    jvmArgs = listOf("-Djava.awt.headless=true")
-
-    filter {
-        includeTestsMatching("com.markgravestock.bookmark.ModulithDocumentationTest.generateModulithDocumentation")
-    }
-
-    doFirst {
-        println("Generating architecture documentation with Spring Modulith...")
-        println("Output directory: build/spring-modulith-docs")
-    }
-
-    doLast {
-        val outputDir = file("build/spring-modulith-docs")
-        println("\nArchitecture documentation generated in $outputDir")
-
-        // List generated files
-        if (outputDir.exists()) {
-            outputDir.walkTopDown()
-                .filter { it.isFile && (it.extension == "puml" || it.extension == "adoc") }
-                .forEach { file ->
-                    println("- ${file.relativeTo(outputDir)}")
-                }
-
-            println("\nTo generate PNG diagrams:")
-            println("1. Install PlantUML: https://plantuml.com/download")
-            println("2. Run: java -jar plantuml.jar $outputDir/**/*.puml")
-        }
-    }
+// Customize the generateArchitectureDocs task provided by the architecture-documentation plugin
+tasks.named<GenerateArchitectureDocs>("generateArchitectureDocs") {
+    testClassPattern.set("com.markgravestock.bookmark.ModulithDocumentationTest.generateModulithDocumentation")
 }
