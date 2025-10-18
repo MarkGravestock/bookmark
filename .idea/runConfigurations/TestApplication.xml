@@ -1,0 +1,20 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="TestApplication" type="Application" factoryName="Application">
+    <option name="ALTERNATIVE_JRE_PATH" value="24" />
+    <option name="ALTERNATIVE_JRE_PATH_ENABLED" value="true" />
+    <option name="MAIN_CLASS_NAME" value="com.markgravestock.bookmark.TestApplication" />
+    <module name="bookmark.application.integrationTest" />
+    <option name="PROGRAM_PARAMETERS" value="" />
+    <option name="VM_PARAMETERS" value="" />
+    <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+    <extension name="coverage">
+      <pattern>
+        <option name="PATTERN" value="com.markgravestock.bookmark.*" />
+        <option name="ENABLED" value="true" />
+      </pattern>
+    </extension>
+    <method v="2">
+      <option name="Gradle.BeforeRunTask" enabled="true" tasks="compileIntegrationTestJava" externalProjectPath="$PROJECT_DIR$/application" vmOptions="" scriptParameters="" />
+    </method>
+  </configuration>
+</component>
