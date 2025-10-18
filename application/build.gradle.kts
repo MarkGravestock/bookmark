@@ -110,3 +110,11 @@ tasks.named("check") {
 tasks.named<GenerateArchitectureDocs>("generateArchitectureDocs") {
     testClassPattern.set("com.markgravestock.bookmark.ModulithDocumentationTest.generateModulithDocumentation")
 }
+
+// Task to run TestApplication with Testcontainers for local development
+tasks.register<JavaExec>("runTestApplication") {
+    group = "application"
+    description = "Run the application with Testcontainers for local development"
+    mainClass.set("com.markgravestock.bookmark.TestApplication")
+    classpath = sourceSets["main"].runtimeClasspath + sourceSets["integrationTest"].runtimeClasspath
+}

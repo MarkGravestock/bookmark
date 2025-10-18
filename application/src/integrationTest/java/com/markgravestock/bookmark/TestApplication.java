@@ -4,9 +4,14 @@ import dasniko.testcontainers.keycloak.KeycloakContainer;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.context.ApplicationContextInitializer;
+import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.context.annotation.Bean;
+import org.springframework.core.env.MapPropertySource;
 import org.testcontainers.containers.MSSQLServerContainer;
 import org.testcontainers.utility.DockerImageName;
+
+import java.util.Map;
 
 /**
  * Test application that starts the Spring Boot application with Testcontainers.
@@ -31,11 +36,51 @@ import org.testcontainers.utility.DockerImageName;
  */
 public class TestApplication {
 
+    private static final KeycloakContainer KEYCLOAK_CONTAINER = new KeycloakContainer()
+        .withRealmImportFile("keycloak-realm.json");
+
     public static void main(String[] args) {
+        KEYCLOAK_CONTAINER.start();
+
+        // Use port 8081 to avoid conflict with Keycloak admin console
+        // (Keycloak container maps its internal port 8080 to a random host port)
+        System.setProperty("server.port", "8081");
+
         SpringApplication
             .from(BookmarkApplication::main)
             .with(TestcontainersConfiguration.class)
+            .with(KeycloakPropertiesInitializer.class)
             .run(args);
+    }
+
+    /**
+     * Initializer to set Keycloak properties before the application context is created.
+     * This ensures the JwtDecoder bean can be created with the correct configuration.
+     */
+    static class KeycloakPropertiesInitializer implements ApplicationContextInitializer<ConfigurableApplicationContext> {
+        @Override
+        public void initialize(ConfigurableApplicationContext applicationContext) {
+            var issuerUri = KEYCLOAK_CONTAINER.getAuthServerUrl() + "/realms/bookmark";
+            var jwkSetUri = issuerUri + "/protocol/openid-connect/certs";
+
+            Map<String, Object> properties = Map.of(
+                "spring.security.oauth2.resourceserver.jwt.issuer-uri", issuerUri,
+                "spring.security.oauth2.resourceserver.jwt.jwk-set-uri", jwkSetUri
+            );
+
+            applicationContext.getEnvironment()
+                .getPropertySources()
+                .addFirst(new MapPropertySource("testcontainers-keycloak", properties));
+
+            System.out.println("\n=== Testcontainers Started ===");
+            System.out.println("Keycloak Admin Console: " + KEYCLOAK_CONTAINER.getAuthServerUrl() + "/admin");
+            System.out.println("Keycloak Admin User: admin / admin");
+            System.out.println("Keycloak Realm: bookmark");
+            System.out.println("Test Users:");
+            System.out.println("  - test-user-read / password (read_bookmarks)");
+            System.out.println("  - test-user-write / password (read_bookmarks, write_bookmarks)");
+            System.out.println("================================\n");
+        }
     }
 
     /**
@@ -62,39 +107,12 @@ public class TestApplication {
 
         /**
          * Keycloak container for OAuth2 authentication.
-         * Automatically imports the bookmark realm with pre-configured:
-         * - Roles: read_bookmarks, write_bookmarks
-         * - Users: test-user-read, test-user-write
-         * - Client: bookmark-service
-         *
-         * Note: Keycloak needs additional manual configuration via
-         * @DynamicPropertySource or application-test.properties because
-         * @ServiceConnection doesn't yet support Keycloak auto-configuration.
+         * The container is started in main() before the application context is created
+         * to ensure the JwtDecoder can be configured with the correct URLs.
          */
         @Bean
         KeycloakContainer keycloakContainer() {
-            var container = new KeycloakContainer()
-                .withRealmImportFile("keycloak-realm.json");
-
-            container.start();
-
-            // Print connection details for manual testing
-            System.out.println("\n=== Testcontainers Started ===");
-            System.out.println("Keycloak Admin Console: " + container.getAuthServerUrl() + "/admin");
-            System.out.println("Keycloak Admin User: admin / admin");
-            System.out.println("Keycloak Realm: bookmark");
-            System.out.println("Test Users:");
-            System.out.println("  - test-user-read / password (read_bookmarks)");
-            System.out.println("  - test-user-write / password (read_bookmarks, write_bookmarks)");
-            System.out.println("================================\n");
-
-            // Set system properties for Spring Boot to pick up
-            System.setProperty("spring.security.oauth2.resourceserver.jwt.issuer-uri",
-                container.getAuthServerUrl() + "/realms/bookmark");
-            System.setProperty("spring.security.oauth2.resourceserver.jwt.jwk-set-uri",
-                container.getAuthServerUrl() + "/realms/bookmark/protocol/openid-connect/certs");
-
-            return container;
+            return KEYCLOAK_CONTAINER;
         }
     }
 }
