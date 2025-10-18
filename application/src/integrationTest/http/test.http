@@ -1,13 +1,10 @@
-GET http://localhost:8080/hello
-
-###
-
-GET http://localhost:8080/actuator/health
+GET http://localhost:8081/actuator/health
 
 ####
 
-POST http://localhost:8080/bookmarks
+POST http://localhost:8081/bookmarks
 Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICI4Wk5lcUp5eEZoRUtZQUd3WWdvRU9SVjE0QTcwTTJzbGlEeTJxT2RwYUZnIn0.eyJleHAiOjE3NjA3OTQ5NzAsImlhdCI6MTc2MDc5NDY3MCwianRpIjoiMTg5YjBjYTMtOThjZi00MGQxLWJiZGUtYTViMmZiNTNjZjU0IiwiaXNzIjoiaHR0cDovL2xvY2FsaG9zdDo1ODE4Ny9yZWFsbXMvYm9va21hcmsiLCJ0eXAiOiJCZWFyZXIiLCJhenAiOiJib29rbWFyay1zZXJ2aWNlIiwic2lkIjoiY2M3Njc3ZGYtZTAyZS00OWE0LTllNTMtM2MwMGQ5NDYwYmM1Iiwic2NvcGUiOiJvcGVuaWQgcm9sZXMiLCJyb2xlcyI6WyJyZWFkX2Jvb2ttYXJrcyJdfQ.DP09JGWxOHboY2A2uMerkVn5n7kZOkMWghb0cDIYPFLygUvEC97xb4MwPESmk7whYiZtf3Mh7Yd7VlG9PwZXgVSzEwKnbXSnK_kDBbuo5lV8wFgCBkhBme0ymvjl6g5kP_QGFy4RUgGSfAIGmgpT_YR_DfFwSkzrO1zhmXV_pndjuMIUUmSDQbQWQrDkzzNmoPPLqrnZtfPn2QGGsOQJEDKqf-FMqYPTxlJZucjmS4oT2MZkb5L7kTlPzSPtOXygY-TLYZf4O-giHbUtrPWfyFtYK5OxyF5VGiydcWNXoKzEyCExdgo_8QuWXcBE_MdIGRcHjd2ZmrghpFTMEjtZxg
 
 {
   "userId": "markg",
@@ -18,7 +15,7 @@ Content-Type: application/json
 
 ####
 
-GET http://localhost:8080/users/markg/bookmarks
+GET http://localhost:8081/users/markg/bookmarks
 
 ####
 

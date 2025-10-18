@@ -1,0 +1,100 @@
+### Get Keycloak Token - Read-Only User
+# @name getTokenReadUser
+POST {{keycloakUrl}}/realms/bookmark/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password
+&client_id=bookmark-service
+&client_secret=bookmark-service-secret
+&username=test-user-read
+&password=password
+&scope=openid
+
+> {%
+    client.global.set("readUserToken", response.body.access_token);
+    client.log("Read User Token: " + response.body.access_token);
+%}
+
+### Get Keycloak Token - Read-Write User
+# @name getTokenWriteUser
+POST {{keycloakUrl}}/realms/bookmark/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password
+&client_id=bookmark-service
+&client_secret=bookmark-service-secret
+&username=test-user-write
+&password=password
+&scope=openid
+
+> {%
+    client.global.set("writeUserToken", response.body.access_token);
+    client.log("Write User Token: " + response.body.access_token);
+%}
+
+###
+
+### Health Check (No Auth Required)
+GET {{appUrl}}/actuator/health
+Accept: application/json
+
+###
+
+### Get API Documentation (No Auth Required)
+GET {{appUrl}}/v3/api-docs
+Accept: application/json
+
+###
+
+### Create a Bookmark (Requires write_bookmarks role)
+POST {{appUrl}}/bookmarks
+Content-Type: application/json
+Authorization: Bearer {{writeUserToken}}
+
+{
+  "url": "https://example.com",
+  "title": "Example Website",
+  "description": "An example bookmark"
+}
+
+###
+
+### Get User's Bookmarks (Requires read_bookmarks role)
+GET {{appUrl}}/users/test-user-write/bookmarks
+Authorization: Bearer {{writeUserToken}}
+Accept: application/json
+
+###
+
+### Get User's Bookmarks with Read User (Requires read_bookmarks role)
+GET {{appUrl}}/users/test-user-read/bookmarks
+Authorization: Bearer {{readUserToken}}
+Accept: application/json
+
+###
+
+### Get Specific Bookmark (Requires read_bookmarks role)
+GET {{appUrl}}/bookmarks/{{bookmarkId}}
+Authorization: Bearer {{readUserToken}}
+Accept: application/json
+
+###
+
+### Try to Create Bookmark with Read-Only User (Should fail with 403)
+POST {{appUrl}}/bookmarks
+Content-Type: application/json
+Authorization: Bearer {{readUserToken}}
+
+{
+  "url": "https://forbidden.com",
+  "title": "This should fail",
+  "description": "Read-only user cannot create bookmarks"
+}
+
+###
+
+### Try to Access Without Token (Should fail with 401)
+GET {{appUrl}}/users/test-user-read/bookmarks
+Accept: application/json
+
+###
