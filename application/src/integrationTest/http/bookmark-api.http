@@ -52,6 +52,7 @@ Content-Type: application/json
 Authorization: Bearer {{writeUserToken}}
 
 {
+  "userId": "test-user-write",
   "url": "https://example.com",
   "title": "Example Website",
   "description": "An example bookmark"

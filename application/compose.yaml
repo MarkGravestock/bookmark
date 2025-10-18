@@ -34,7 +34,7 @@ services:
     ports:
       - "8180:8080"
     volumes:
-      - ./src/integrationTest/resources/keycloak-realm.json:/opt/keycloak/data/import/keycloak-realm.json
+      - ./src/integrationTest/resources/bookmark-realm.json:/opt/keycloak/data/import/bookmark-realm.json
 
 volumes:
   lgtm-data: {}

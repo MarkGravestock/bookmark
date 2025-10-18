@@ -37,7 +37,7 @@ import java.util.Map;
 public class TestApplication {
 
     private static final KeycloakContainer KEYCLOAK_CONTAINER = new KeycloakContainer()
-        .withRealmImportFile("keycloak-realm.json");
+        .withRealmImportFile("bookmark-realm.json");
 
     public static void main(String[] args) {
         KEYCLOAK_CONTAINER.start();

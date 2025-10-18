@@ -1,4 +1,4 @@
-package com.markgravestock.bookmark.infrastructure.web;
+package com.markgravestock.bookmark.infrastructure.web.security;
 
 import org.springframework.core.convert.converter.Converter;
 import org.springframework.security.authentication.AbstractAuthenticationToken;

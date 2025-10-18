@@ -204,7 +204,7 @@ Keycloak Admin Console: http://localhost:XXXXX/admin
 
 - **TestApplication.java**: Main class that starts containers
 - **IntegrationTest.java**: Base class for integration tests (uses same containers)
-- **keycloak-realm.json**: Keycloak realm configuration
+- **bookmark-realm.json**: Keycloak realm configuration
 - **SecurityConfiguration.java**: OAuth2 security setup
 - **application.yml**: Main application configuration
 - **application-test.properties**: Test-specific configuration (if needed)

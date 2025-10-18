@@ -12,7 +12,11 @@
       "Bash(.gradlew.bat compileJava)",
       "Bash(gradle:*)",
       "Bash(curl:*)",
-      "Bash(java:*)"
+      "Bash(java:*)",
+      "Read(//home/markg/.sdkman/candidates/java/**)",
+      "Bash(pkill:*)",
+      "Bash(docker exec:*)",
+      "Bash(Select-String -Pattern \"APPLICATION FAILED|Started BookmarkApplication|JwtDecoder|Description:\" -Context 0,3)"
     ],
     "deny": [],
     "ask": []

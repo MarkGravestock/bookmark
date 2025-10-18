@@ -27,7 +27,7 @@ class Rfc7807ErrorResponsesTest extends IntegrationTest {
 
     @Container
     static KeycloakContainer keycloakContainer = new KeycloakContainer()
-            .withRealmImportFile("keycloak-realm.json");
+            .withRealmImportFile("bookmark-realm.json");
 
     @DynamicPropertySource
     static void registerKeycloakProperties(DynamicPropertyRegistry registry) {

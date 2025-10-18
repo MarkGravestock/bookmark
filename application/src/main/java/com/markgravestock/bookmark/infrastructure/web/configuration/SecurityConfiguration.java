@@ -1,5 +1,6 @@
-package com.markgravestock.bookmark.infrastructure.web;
+package com.markgravestock.bookmark.infrastructure.web.configuration;
 
+import com.markgravestock.bookmark.infrastructure.web.security.KeycloakJwtAuthenticationConverter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;

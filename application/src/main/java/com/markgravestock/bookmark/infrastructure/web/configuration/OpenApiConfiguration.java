@@ -1,4 +1,4 @@
-package com.markgravestock.bookmark.infrastructure.web;
+package com.markgravestock.bookmark.infrastructure.web.configuration;
 
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Info;
