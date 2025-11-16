@@ -1,6 +1,6 @@
 plugins {
     java
-    id("io.gatling.gradle") version "3.14.6"
+    id("io.gatling.gradle") version "3.14.9"
 }
 
 group = "com.markgravestock"
