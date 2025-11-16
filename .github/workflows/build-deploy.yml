@@ -40,6 +40,8 @@ jobs:
           include_passed: true
           check_name: 'Test Results'
           fail_on_failure: true
+          annotate_only: false
+          summary: true
 
   deploy:
     runs-on: ubuntu-latest
